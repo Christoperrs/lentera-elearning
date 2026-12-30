@@ -59,13 +59,15 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
 
   const myRecords = db
     .prepare(`
-      SELECT r.session_id, r.status, r.note, r.checked_in_at
+      SELECT r.session_id, r.status, r.note, r.checked_in_at,
+             r.distance_meters, r.accuracy_meters, r.face_verified,
+             r.verification_method, r.location_status
       FROM attendance_records r
       JOIN attendance_sessions s ON s.id = r.session_id
       WHERE s.class_id = ? AND r.student_id = ?
     `)
-    .all(id, auth.user.id) as Array<{ session_id: string; status: string; note: string; checked_in_at: string }>;
-  const myMap = new Map(myRecords.map((r) => [r.session_id, r]));
+    .all(id, auth.user.id) as Array<Record<string, unknown>>;
+  const myMap = new Map(myRecords.map((r) => [String(r.session_id), r]));
 
   return NextResponse.json({
     sessions: sessions.map((s) => ({ ...s, my_record: myMap.get(String(s.id)) || null })),
@@ -94,11 +96,35 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     const parsed = createAttendanceSessionSchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: formatZodError(parsed.error) }, { status: 400 });
 
+    const {
+      title,
+      session_date,
+      require_face,
+      require_location,
+      target_lat,
+      target_lng,
+      radius_meters,
+    } = parsed.data;
+
     const sesId = newId('att_ses');
     db.prepare(`
-      INSERT INTO attendance_sessions (id, class_id, teacher_id, title, session_date, status, opened_at)
-      VALUES (?, ?, ?, ?, ?, 'open', datetime('now'))
-    `).run(sesId, id, auth.user.id, parsed.data.title, parsed.data.session_date);
+      INSERT INTO attendance_sessions (
+        id, class_id, teacher_id, title, session_date, status,
+        require_face, require_location, target_lat, target_lng, radius_meters, opened_at
+      )
+      VALUES (?, ?, ?, ?, ?, 'open', ?, ?, ?, ?, ?, datetime('now'))
+    `).run(
+      sesId,
+      id,
+      auth.user.id,
+      title,
+      session_date,
+      require_face ? 1 : 0,
+      require_location ? 1 : 0,
+      require_location ? (target_lat ?? null) : null,
+      require_location ? (target_lng ?? null) : null,
+      radius_meters ?? 150
+    );
 
     const created = db.prepare('SELECT * FROM attendance_sessions WHERE id = ?').get(sesId);
     return NextResponse.json({ session: created }, { status: 201 });

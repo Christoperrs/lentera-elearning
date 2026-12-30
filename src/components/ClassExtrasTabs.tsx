@@ -3,10 +3,14 @@
 import { useEffect, useState } from 'react';
 import {
   CalendarCheck,
+  Camera,
   Check,
   ClipboardList,
   Download,
   ExternalLink,
+  Eye,
+  LocateFixed,
+  MapPin,
   Megaphone,
   MessageSquare,
   Plus,
@@ -16,7 +20,9 @@ import { AvatarBadge } from './AvatarBadge';
 import { ModalDialog } from './ModalDialog';
 import { StatusPill } from './StatusPill';
 import { FormField } from './FormField';
+import { AttendanceCheckinModal, type AttendanceSessionTarget } from './AttendanceCheckinModal';
 import { formatDateTime, formatShortDate } from '@/lib/format';
+import { formatDistance } from '@/lib/geo';
 import type { AnnouncementItem, AvatarTone, UserRole } from '@/lib/types';
 
 /* ---------- 1. ASSIGNMENTS / PR TAB ---------- */
@@ -343,16 +349,50 @@ export function AssignmentsTab({ classId, role }: { classId: string; role: UserR
 }
 
 /* ---------- 2. ATTENDANCE / PRESENSI TAB ---------- */
-interface AttendanceSessionRow {
-  id: string;
-  title: string;
+interface AttendanceRecordRow {
+  student_id: string;
+  student_name: string;
+  avatar_tone: AvatarTone;
+  status: string;
+  note?: string;
+  checked_in_at?: string;
+  distance_meters?: number | null;
+  accuracy_meters?: number | null;
+  face_verified?: number;
+  face_photo_data?: string;
+  verification_method?: string;
+  location_status?: string;
+}
+
+interface AttendanceSessionRow extends AttendanceSessionTarget {
   session_date: string;
   status: 'open' | 'closed';
   hadir_count: number;
   total_recorded: number;
   enrolled_count: number;
-  my_record?: { status: string; checked_in_at: string } | null;
-  records?: Array<{ student_id: string; student_name: string; avatar_tone: AvatarTone; status: string }>;
+  my_record?: {
+    status: string;
+    checked_in_at: string;
+    distance_meters?: number | null;
+    face_verified?: number;
+    verification_method?: string;
+  } | null;
+  records?: AttendanceRecordRow[];
+}
+
+function formatMethodLabel(method?: string): string {
+  switch (method) {
+    case 'face_geo':
+      return 'Wajah & Lokasi GPS';
+    case 'face':
+      return 'Verifikasi Wajah';
+    case 'geo':
+      return 'Lokasi GPS';
+    case 'online':
+      return 'Presensi Mandiri';
+    default:
+      return 'Input Manual Guru';
+  }
 }
 
 export function AttendanceTab({
@@ -369,11 +409,21 @@ export function AttendanceTab({
   const [openModal, setOpenModal] = useState(false);
   const [title, setTitle] = useState('');
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [requireFace, setRequireFace] = useState(true);
+  const [requireLocation, setRequireLocation] = useState(false);
+  const [targetLat, setTargetLat] = useState('');
+  const [targetLng, setTargetLng] = useState('');
+  const [radiusMeters, setRadiusMeters] = useState(150);
+  const [locating, setLocating] = useState(false);
+  const [formError, setFormError] = useState('');
+
+  const [checkinTarget, setCheckinTarget] = useState<AttendanceSessionRow | null>(null);
+  const [proofTarget, setProofTarget] = useState<AttendanceRecordRow | null>(null);
   const [toast, setToast] = useState('');
 
   const flash = (msg: string) => {
     setToast(msg);
-    setTimeout(() => setToast((c) => (c === msg ? '' : c)), 2200);
+    setTimeout(() => setToast((c) => (c === msg ? '' : c)), 2800);
   };
 
   const load = async () => {
@@ -386,26 +436,69 @@ export function AttendanceTab({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [classId]);
 
+  const fillMyLocation = () => {
+    setFormError('');
+    if (!navigator.geolocation) {
+      setFormError('Browser tidak mendukung geolokasi GPS.');
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setTargetLat(pos.coords.latitude.toFixed(6));
+        setTargetLng(pos.coords.longitude.toFixed(6));
+        setLocating(false);
+        flash('Koordinat lokasi saat ini berhasil diisi.');
+      },
+      () => {
+        setLocating(false);
+        setFormError('Gagal membaca lokasi GPS. Izinkan akses lokasi di browser atau isi koordinat manual.');
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
+
   const createSession = async (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError('');
+    const payload = {
+      title,
+      session_date: date,
+      require_face: requireFace,
+      require_location: requireLocation,
+      target_lat: requireLocation && targetLat.trim() !== '' ? Number(targetLat) : null,
+      target_lng: requireLocation && targetLng.trim() !== '' ? Number(targetLng) : null,
+      radius_meters: radiusMeters,
+    };
     const res = await fetch(`/api/classes/${classId}/attendance`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title, session_date: date }),
+      body: JSON.stringify(payload),
     });
-    if (res.ok) {
-      setOpenModal(false);
-      setTitle('');
-      flash('Sesi presensi dibuka.');
-      await load();
+    const data = await res.json();
+    if (!res.ok) {
+      setFormError(data.error || 'Gagal membuka sesi presensi.');
+      return;
     }
+    setOpenModal(false);
+    setTitle('');
+    setFormError('');
+    flash('Sesi presensi dibuka.');
+    await load();
   };
 
-  const checkIn = async (sessionId: string) => {
-    const res = await fetch(`/api/attendance/${sessionId}/checkin`, { method: 'POST' });
+  const checkInDirect = async (sessionId: string) => {
+    const res = await fetch(`/api/attendance/${sessionId}/checkin`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({}),
+    });
+    const data = await res.json();
     if (res.ok) {
       flash('Presensi kehadiran berhasil dicatat!');
       await load();
+    } else {
+      flash(data.error || 'Gagal mencatat presensi.');
     }
   };
 
@@ -436,72 +529,119 @@ export function AttendanceTab({
           <span>Presensi Online ({sessions.length} sesi)</span>
         </h2>
         {isManager ? (
-          <button type="button" className="btn btn-primary btn-sm" onClick={() => setOpenModal(true)}>
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => { setFormError(''); setOpenModal(true); }}>
             <Plus size={14} aria-hidden="true" />
             <span>Buka Sesi Presensi</span>
           </button>
         ) : null}
       </div>
 
-      {sessions.map((ses) => (
-        <article key={ses.id} className="card stack-sm">
-          <div className="between" style={{ flexWrap: 'wrap', gap: '0.6rem' }}>
-            <div className="stack-xs">
-              <div className="row" style={{ gap: '0.45rem' }}>
-                <StatusPill label={ses.status === 'open' ? 'Dibuka' : 'Ditutup'} tone={ses.status === 'open' ? 'blue' : 'muted'} />
-                <span className="mono text-xs muted">{formatShortDate(ses.session_date)}</span>
+      {sessions.map((ses) => {
+        const needsVerification = ses.require_face === 1 || ses.require_location === 1;
+        return (
+          <article key={ses.id} className="card stack-sm">
+            <div className="between" style={{ flexWrap: 'wrap', gap: '0.6rem' }}>
+              <div className="stack-xs">
+                <div className="row-wrap" style={{ gap: '0.45rem' }}>
+                  <StatusPill label={ses.status === 'open' ? 'Dibuka' : 'Ditutup'} tone={ses.status === 'open' ? 'blue' : 'muted'} />
+                  <span className="mono text-xs muted">{formatShortDate(ses.session_date)}</span>
+                  {ses.require_face === 1 ? (
+                    <span className="pill pill-blue" style={{ gap: '0.25rem' }}>
+                      <Camera size={11} aria-hidden="true" />
+                      <span>Wajah</span>
+                    </span>
+                  ) : null}
+                  {ses.require_location === 1 ? (
+                    <span className="pill pill-teal" style={{ gap: '0.25rem' }}>
+                      <MapPin size={11} aria-hidden="true" />
+                      <span>GPS ≤{ses.radius_meters || 150}m</span>
+                    </span>
+                  ) : null}
+                </div>
+                <h3 className="font-sans-heading" style={{ fontSize: '1.05rem', fontWeight: 700 }}>{ses.title}</h3>
               </div>
-              <h3 className="font-sans-heading" style={{ fontSize: '1.05rem', fontWeight: 700 }}>{ses.title}</h3>
+
+              {isManager ? (
+                <div className="row" style={{ gap: '0.5rem' }}>
+                  <span className="mono text-xs secondary">{ses.hadir_count}/{ses.enrolled_count} hadir</span>
+                  <button type="button" className="btn btn-soft btn-sm" onClick={() => toggleSession(ses)}>
+                    {ses.status === 'open' ? 'Tutup Sesi' : 'Buka Lagi'}
+                  </button>
+                </div>
+              ) : ses.my_record ? (
+                <div className="row-wrap" style={{ gap: '0.4rem' }}>
+                  <StatusPill label={`Tercatat: ${ses.my_record.status.toUpperCase()}`} tone="teal" />
+                  {ses.my_record.distance_meters !== null && ses.my_record.distance_meters !== undefined ? (
+                    <span className="mono text-xs muted">({formatDistance(ses.my_record.distance_meters)})</span>
+                  ) : null}
+                </div>
+              ) : ses.status === 'open' ? (
+                needsVerification ? (
+                  <button type="button" className="btn btn-primary btn-sm" onClick={() => setCheckinTarget(ses)}>
+                    <Camera size={14} aria-hidden="true" />
+                    <span>
+                      {ses.require_face === 1 && ses.require_location === 1
+                        ? 'Absen Wajah & Lokasi'
+                        : ses.require_face === 1
+                          ? 'Absen dengan Wajah'
+                          : 'Absen dengan Lokasi'}
+                    </span>
+                  </button>
+                ) : (
+                  <button type="button" className="btn btn-primary btn-sm" onClick={() => checkInDirect(ses.id)}>
+                    <Check size={14} aria-hidden="true" />
+                    <span>Isi Hadir Sekarang</span>
+                  </button>
+                )
+              ) : (
+                <StatusPill label="Sesi Ditutup" tone="muted" />
+              )}
             </div>
 
-            {isManager ? (
-              <div className="row" style={{ gap: '0.5rem' }}>
-                <span className="mono text-xs secondary">{ses.hadir_count}/{ses.enrolled_count} hadir</span>
-                <button type="button" className="btn btn-soft btn-sm" onClick={() => toggleSession(ses)}>
-                  {ses.status === 'open' ? 'Tutup Sesi' : 'Buka Lagi'}
-                </button>
+            {isManager && students.length > 0 ? (
+              <div className="row-wrap" style={{ gap: '0.5rem', paddingBlockStart: '0.4rem' }}>
+                {students.map((stu) => {
+                  const rec = ses.records?.find((r) => r.student_id === stu.id);
+                  const hasProof = Boolean(rec?.face_photo_data || (rec?.distance_meters !== null && rec?.distance_meters !== undefined));
+                  return (
+                    <div key={stu.id} className="card-subtle row" style={{ gap: '0.45rem', padding: '0.45rem 0.65rem' }}>
+                      <AvatarBadge name={stu.name} tone={stu.avatar_tone} size="sm" />
+                      <span className="text-xs" style={{ fontWeight: 600 }}>{stu.name.split(' ')[0]}</span>
+                      <select
+                        className="select"
+                        style={{ minBlockSize: 28, paddingBlock: 2, paddingInline: 6, fontSize: '0.75rem', inlineSize: 'auto' }}
+                        value={rec?.status || 'alpa'}
+                        onChange={(e) => markStudent(ses.id, stu.id, e.target.value)}
+                      >
+                        <option value="hadir">Hadir</option>
+                        <option value="izin">Izin</option>
+                        <option value="sakit">Sakit</option>
+                        <option value="alpa">Alpa</option>
+                      </select>
+                      {hasProof && rec ? (
+                        <button
+                          type="button"
+                          className="btn btn-soft btn-sm"
+                          style={{ minBlockSize: 26, paddingBlock: 2, paddingInline: 6, fontSize: '0.7rem' }}
+                          title="Lihat bukti wajah & lokasi"
+                          onClick={() => setProofTarget(rec)}
+                        >
+                          <Eye size={12} aria-hidden="true" />
+                          <span>Bukti</span>
+                        </button>
+                      ) : null}
+                    </div>
+                  );
+                })}
               </div>
-            ) : ses.my_record ? (
-              <StatusPill label={`Tercatat: ${ses.my_record.status.toUpperCase()}`} tone="teal" />
-            ) : ses.status === 'open' ? (
-              <button type="button" className="btn btn-primary btn-sm" onClick={() => checkIn(ses.id)}>
-                <Check size={14} aria-hidden="true" />
-                <span>Isi Hadir Sekarang</span>
-              </button>
-            ) : (
-              <StatusPill label="Sesi Ditutup" tone="muted" />
-            )}
-          </div>
+            ) : null}
+          </article>
+        );
+      })}
 
-          {isManager && students.length > 0 ? (
-            <div className="row-wrap" style={{ gap: '0.5rem', paddingBlockStart: '0.4rem' }}>
-              {students.map((stu) => {
-                const rec = ses.records?.find((r) => r.student_id === stu.id);
-                return (
-                  <div key={stu.id} className="card-subtle row" style={{ gap: '0.5rem', padding: '0.45rem 0.65rem' }}>
-                    <AvatarBadge name={stu.name} tone={stu.avatar_tone} size="sm" />
-                    <span className="text-xs" style={{ fontWeight: 600 }}>{stu.name.split(' ')[0]}</span>
-                    <select
-                      className="select"
-                      style={{ minBlockSize: 28, paddingBlock: 2, paddingInline: 6, fontSize: '0.75rem', inlineSize: 'auto' }}
-                      value={rec?.status || 'alpa'}
-                      onChange={(e) => markStudent(ses.id, stu.id, e.target.value)}
-                    >
-                      <option value="hadir">Hadir</option>
-                      <option value="izin">Izin</option>
-                      <option value="sakit">Sakit</option>
-                      <option value="alpa">Alpa</option>
-                    </select>
-                  </div>
-                );
-              })}
-            </div>
-          ) : null}
-        </article>
-      ))}
-
+      {/* Teacher Create Session Modal */}
       <ModalDialog open={openModal} title="Buka Sesi Presensi Baru" onClose={() => setOpenModal(false)}>
-        <form onSubmit={createSession} className="dialog-body">
+        <form onSubmit={createSession} className="dialog-body stack-sm">
           <FormField label="Judul Pertemuan" errorText="Minimal 3 karakter.">
             {(props) => <input {...props} className="input" required autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Pertemuan 4: Usaha & Energi" />}
           </FormField>
@@ -509,12 +649,154 @@ export function AttendanceTab({
             <label htmlFor="att-d">Tanggal Pertemuan</label>
             <input id="att-d" type="date" className="input" required value={date} onChange={(e) => setDate(e.target.value)} />
           </div>
+
+          <div className="card-subtle stack-xs">
+            <label className="row" style={{ gap: '0.55rem', cursor: 'pointer', fontSize: '0.88rem', fontWeight: 600 }}>
+              <input type="checkbox" checked={requireFace} onChange={(e) => setRequireFace(e.target.checked)} />
+              <Camera size={15} color="var(--accent-teal)" aria-hidden="true" />
+              <span>Wajibkan verifikasi wajah (kamera)</span>
+            </label>
+            <label className="row" style={{ gap: '0.55rem', cursor: 'pointer', fontSize: '0.88rem', fontWeight: 600 }}>
+              <input type="checkbox" checked={requireLocation} onChange={(e) => setRequireLocation(e.target.checked)} />
+              <MapPin size={15} color="var(--accent-teal)" aria-hidden="true" />
+              <span>Wajibkan verifikasi lokasi (GPS / geofencing)</span>
+            </label>
+
+            {requireLocation ? (
+              <div className="stack-xs" style={{ paddingBlockStart: '0.45rem' }}>
+                <button
+                  type="button"
+                  className="btn btn-soft btn-sm"
+                  style={{ alignSelf: 'flex-start' }}
+                  disabled={locating}
+                  onClick={fillMyLocation}
+                >
+                  <LocateFixed size={13} aria-hidden="true" />
+                  <span>{locating ? 'Mengambil koordinat...' : 'Gunakan Lokasi Saya Saat Ini'}</span>
+                </button>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
+                  <div className="field">
+                    <label htmlFor="att-lat" className="text-xs">Latitude Sekolah</label>
+                    <input
+                      id="att-lat"
+                      type="number"
+                      step="any"
+                      className="input mono"
+                      placeholder="-6.208800"
+                      required={requireLocation}
+                      value={targetLat}
+                      onChange={(e) => setTargetLat(e.target.value)}
+                    />
+                  </div>
+                  <div className="field">
+                    <label htmlFor="att-lng" className="text-xs">Longitude Sekolah</label>
+                    <input
+                      id="att-lng"
+                      type="number"
+                      step="any"
+                      className="input mono"
+                      placeholder="106.845600"
+                      required={requireLocation}
+                      value={targetLng}
+                      onChange={(e) => setTargetLng(e.target.value)}
+                    />
+                  </div>
+                </div>
+                <div className="field">
+                  <label htmlFor="att-rad" className="text-xs">Radius Geofence</label>
+                  <select
+                    id="att-rad"
+                    className="select"
+                    value={radiusMeters}
+                    onChange={(e) => setRadiusMeters(Number(e.target.value))}
+                  >
+                    <option value={50}>50 meter (ruang kelas)</option>
+                    <option value={100}>100 meter (gedung sekolah)</option>
+                    <option value={150}>150 meter (area sekolah)</option>
+                    <option value={200}>200 meter (kompleks sekolah)</option>
+                    <option value={300}>300 meter</option>
+                    <option value={500}>500 meter</option>
+                  </select>
+                </div>
+              </div>
+            ) : null}
+          </div>
+
+          {formError ? (
+            <div className="alert alert-rust text-sm">
+              <span>{formError}</span>
+            </div>
+          ) : null}
+
           <div className="dialog-foot" style={{ margin: '0 -1.4rem -1.35rem' }}>
             <button type="button" className="btn btn-soft" onClick={() => setOpenModal(false)}>Batal</button>
             <button type="submit" className="btn btn-primary">Buka Presensi</button>
           </div>
         </form>
       </ModalDialog>
+
+      {/* Teacher Proof Viewer Modal */}
+      <ModalDialog
+        open={Boolean(proofTarget)}
+        title={`Bukti Presensi: ${proofTarget?.student_name || ''}`}
+        onClose={() => setProofTarget(null)}
+      >
+        {proofTarget ? (
+          <div className="dialog-body stack-sm">
+            {proofTarget.face_photo_data ? (
+              <div style={{ borderRadius: '0.75rem', overflow: 'hidden', background: '#0C1B33', aspectRatio: '4 / 3' }}>
+                <img
+                  src={proofTarget.face_photo_data}
+                  alt={`Swafoto presensi ${proofTarget.student_name}`}
+                  style={{ inlineSize: '100%', blockSize: '100%', objectFit: 'cover' }}
+                />
+              </div>
+            ) : null}
+            <div className="card-subtle stack-xs text-sm">
+              <div className="between">
+                <span className="muted">Metode Verifikasi</span>
+                <strong>{formatMethodLabel(proofTarget.verification_method)}</strong>
+              </div>
+              <div className="between">
+                <span className="muted">Status Wajah</span>
+                <StatusPill
+                  label={proofTarget.face_verified === 1 ? 'Terverifikasi' : 'Tidak Ada'}
+                  tone={proofTarget.face_verified === 1 ? 'teal' : 'muted'}
+                />
+              </div>
+              <div className="between">
+                <span className="muted">Jarak Lokasi GPS</span>
+                <strong className="mono">{formatDistance(proofTarget.distance_meters)}</strong>
+              </div>
+              {proofTarget.accuracy_meters !== null && proofTarget.accuracy_meters !== undefined ? (
+                <div className="between">
+                  <span className="muted">Akurasi GPS</span>
+                  <span className="mono">±{proofTarget.accuracy_meters} m</span>
+                </div>
+              ) : null}
+              {proofTarget.checked_in_at ? (
+                <div className="between">
+                  <span className="muted">Waktu Check-in</span>
+                  <span className="mono text-xs">{formatDateTime(proofTarget.checked_in_at)}</span>
+                </div>
+              ) : null}
+            </div>
+            <div className="dialog-foot" style={{ margin: '0 -1.4rem -1.35rem' }}>
+              <button type="button" className="btn btn-primary" onClick={() => setProofTarget(null)}>Tutup</button>
+            </div>
+          </div>
+        ) : null}
+      </ModalDialog>
+
+      {/* Student Face & Location Check-in Modal */}
+      <AttendanceCheckinModal
+        session={checkinTarget}
+        onClose={() => setCheckinTarget(null)}
+        onSuccess={(msg) => {
+          flash(msg);
+          void load();
+        }}
+      />
 
       {toast ? (
         <div className="toast" role="status">

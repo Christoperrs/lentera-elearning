@@ -1429,6 +1429,15 @@ dialog.app-dialog::backdrop {
   from { opacity: 0; transform: translateY(10px); }
 }
 
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
 /* ---------- Responsive Breakpoints ---------- */
 @media (max-width: 1099px) {
   .bento-board {

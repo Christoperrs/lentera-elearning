@@ -50,8 +50,12 @@ export function seedDatabase(db: Database.Database) {
   `);
 
   const insertAttendanceSession = db.prepare(`
-    INSERT INTO attendance_sessions (id, class_id, teacher_id, title, session_date, status, opened_at, closed_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO attendance_sessions (
+      id, class_id, teacher_id, title, session_date, status,
+      require_face, require_location, target_lat, target_lng, radius_meters,
+      opened_at, closed_at
+    )
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
 
   const insertAttendanceRecord = db.prepare(`
@@ -430,11 +434,11 @@ Sebuah mobil dipercepat dari diam (v_0 = 0 m/s) hingga mencapai 20 m/s dalam wak
       pastIso(800)
     );
 
-    // 8. Online Attendance / Presensi (Session 3 in Fisika X-A is OPEN so Raka can check in!)
-    insertAttendanceSession.run('att_ses_1', 'cls_fis10a', 'usr_nadia', 'Pertemuan 1: Pengantar Kinematika', pastDate(14), 'closed', pastIso(20160), pastIso(20070));
-    insertAttendanceSession.run('att_ses_2', 'cls_fis10a', 'usr_nadia', 'Pertemuan 2: Hukum Newton I–III', pastDate(7), 'closed', pastIso(10080), pastIso(9990));
-    insertAttendanceSession.run('att_ses_3', 'cls_fis10a', 'usr_nadia', 'Pertemuan 3: Review & Persiapan UTS', todayDate, 'open', pastIso(45), null);
-    insertAttendanceSession.run('att_ses_m1', 'cls_mat10a', 'usr_nadia', 'Pertemuan 1: Grafik Fungsi Kuadrat', pastDate(5), 'closed', pastIso(7200), pastIso(7110));
+    // 8. Online Attendance / Presensi (Session 3 in Fisika X-A is OPEN with face & GPS geofencing!)
+    insertAttendanceSession.run('att_ses_1', 'cls_fis10a', 'usr_nadia', 'Pertemuan 1: Pengantar Kinematika', pastDate(14), 'closed', 0, 0, null, null, 150, pastIso(20160), pastIso(20070));
+    insertAttendanceSession.run('att_ses_2', 'cls_fis10a', 'usr_nadia', 'Pertemuan 2: Hukum Newton I–III', pastDate(7), 'closed', 0, 0, null, null, 150, pastIso(10080), pastIso(9990));
+    insertAttendanceSession.run('att_ses_3', 'cls_fis10a', 'usr_nadia', 'Pertemuan 3: Review & Persiapan UTS', todayDate, 'open', 1, 1, -6.2088, 106.8456, 200, pastIso(45), null);
+    insertAttendanceSession.run('att_ses_m1', 'cls_mat10a', 'usr_nadia', 'Pertemuan 1: Grafik Fungsi Kuadrat', pastDate(5), 'closed', 0, 0, null, null, 150, pastIso(7200), pastIso(7110));
 
     // Attendance records
     ['usr_raka', 'usr_sinta', 'usr_bagas', 'usr_aisyah'].forEach((sid, i) => {

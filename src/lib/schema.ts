@@ -141,7 +141,7 @@ CREATE TABLE IF NOT EXISTS assignment_submissions (
   FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
--- 4. Online Attendance / Presensi
+-- 4. Online Attendance / Presensi (Face & Location Geofencing)
 CREATE TABLE IF NOT EXISTS attendance_sessions (
   id TEXT PRIMARY KEY,
   class_id TEXT NOT NULL,
@@ -149,6 +149,11 @@ CREATE TABLE IF NOT EXISTS attendance_sessions (
   title TEXT NOT NULL,
   session_date TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'open' CHECK(status IN ('open', 'closed')),
+  require_face INTEGER NOT NULL DEFAULT 0,
+  require_location INTEGER NOT NULL DEFAULT 0,
+  target_lat REAL,
+  target_lng REAL,
+  radius_meters INTEGER NOT NULL DEFAULT 150,
   opened_at TEXT NOT NULL DEFAULT (datetime('now')),
   closed_at TEXT,
   FOREIGN KEY (class_id) REFERENCES classes(id) ON DELETE CASCADE,
@@ -161,6 +166,14 @@ CREATE TABLE IF NOT EXISTS attendance_records (
   student_id TEXT NOT NULL,
   status TEXT NOT NULL CHECK(status IN ('hadir', 'izin', 'sakit', 'alpa')),
   note TEXT NOT NULL DEFAULT '',
+  latitude REAL,
+  longitude REAL,
+  accuracy_meters REAL,
+  distance_meters REAL,
+  face_verified INTEGER NOT NULL DEFAULT 0,
+  face_photo_data TEXT NOT NULL DEFAULT '',
+  verification_method TEXT NOT NULL DEFAULT 'manual',
+  location_status TEXT NOT NULL DEFAULT '',
   checked_in_at TEXT NOT NULL DEFAULT (datetime('now')),
   UNIQUE(session_id, student_id),
   FOREIGN KEY (session_id) REFERENCES attendance_sessions(id) ON DELETE CASCADE,

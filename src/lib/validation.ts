@@ -197,9 +197,34 @@ export const gradeAssignmentSchema = z.object({
   status: z.enum(['graded', 'returned']).optional().default('graded'),
 });
 
-export const createAttendanceSessionSchema = z.object({
-  title: z.string().trim().min(3, 'Judul sesi presensi minimal 3 karakter.').max(120),
-  session_date: z.string().trim().min(4).max(30),
+export const createAttendanceSessionSchema = z
+  .object({
+    title: z.string().trim().min(3, 'Judul sesi presensi minimal 3 karakter.').max(120),
+    session_date: z.string().trim().min(4).max(30),
+    require_face: z.boolean().optional().default(false),
+    require_location: z.boolean().optional().default(false),
+    target_lat: z.coerce.number().min(-90).max(90).nullable().optional(),
+    target_lng: z.coerce.number().min(-180).max(180).nullable().optional(),
+    radius_meters: z.coerce.number().int().min(20, 'Radius minimal 20 meter.').max(5000, 'Radius maksimal 5000 meter.').optional().default(150),
+  })
+  .superRefine((d, ctx) => {
+    if (d.require_location) {
+      if (d.target_lat === null || d.target_lat === undefined || d.target_lng === null || d.target_lng === undefined) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Tentukan koordinat lokasi (Latitude & Longitude) jika verifikasi lokasi diaktifkan.',
+          path: ['target_lat'],
+        });
+      }
+    }
+  });
+
+export const checkinAttendanceSchema = z.object({
+  latitude: z.number().min(-90).max(90).nullable().optional(),
+  longitude: z.number().min(-180).max(180).nullable().optional(),
+  accuracy_meters: z.number().min(0).max(10000).nullable().optional(),
+  face_detected: z.boolean().optional().default(false),
+  face_photo_data: z.string().max(150_000).optional().default(''),
 });
 
 export const updateAttendanceSchema = z.object({

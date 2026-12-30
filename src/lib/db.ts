@@ -51,6 +51,19 @@ export function getDb(): Database.Database {
     ensureColumn(db, 'exams', 'late_grace_seconds', 'INTEGER NOT NULL DEFAULT 30');
     ensureColumn(db, 'exam_attempts', 'submit_idempotency_key', 'TEXT');
     ensureColumn(db, 'exam_attempts', 'question_seed', 'INTEGER NOT NULL DEFAULT 0');
+    ensureColumn(db, 'attendance_sessions', 'require_face', 'INTEGER NOT NULL DEFAULT 0');
+    ensureColumn(db, 'attendance_sessions', 'require_location', 'INTEGER NOT NULL DEFAULT 0');
+    ensureColumn(db, 'attendance_sessions', 'target_lat', 'REAL');
+    ensureColumn(db, 'attendance_sessions', 'target_lng', 'REAL');
+    ensureColumn(db, 'attendance_sessions', 'radius_meters', 'INTEGER NOT NULL DEFAULT 150');
+    ensureColumn(db, 'attendance_records', 'latitude', 'REAL');
+    ensureColumn(db, 'attendance_records', 'longitude', 'REAL');
+    ensureColumn(db, 'attendance_records', 'accuracy_meters', 'REAL');
+    ensureColumn(db, 'attendance_records', 'distance_meters', 'REAL');
+    ensureColumn(db, 'attendance_records', 'face_verified', 'INTEGER NOT NULL DEFAULT 0');
+    ensureColumn(db, 'attendance_records', 'face_photo_data', "TEXT NOT NULL DEFAULT ''");
+    ensureColumn(db, 'attendance_records', 'verification_method', "TEXT NOT NULL DEFAULT 'manual'");
+    ensureColumn(db, 'attendance_records', 'location_status', "TEXT NOT NULL DEFAULT ''");
   }
 
   db.exec(SCHEMA_SQL);
