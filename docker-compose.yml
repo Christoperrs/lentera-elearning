@@ -1,0 +1,14 @@
+services:
+  lentera:
+    build: .
+    container_name: lentera-elearning
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - DATABASE_PATH=/app/data/lentera.db
+      - JWT_SECRET=${JWT_SECRET:-ganti-dengan-secret-panjang-dan-acak}
+      - COOKIE_SECURE=${COOKIE_SECURE:-false}
+    volumes:
+      - ./data:/app/data
