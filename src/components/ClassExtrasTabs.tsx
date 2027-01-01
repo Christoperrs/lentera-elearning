@@ -275,7 +275,7 @@ export function AssignmentsTab({ classId, role }: { classId: string; role: UserR
             <label htmlFor="asg-url">Tautan Referensi (Opsional)</label>
             <input id="asg-url" type="url" className="input" placeholder="https://..." value={url} onChange={(e) => setUrl(e.target.value)} />
           </div>
-          <div className="dialog-foot" style={{ margin: '0 -1.4rem -1.35rem' }}>
+          <div className="dialog-foot" style={{ margin: '0 -24px -22px' }}>
             <button type="button" className="btn btn-soft" onClick={() => setCreateOpen(false)}>Batal</button>
             <button type="submit" className="btn btn-primary">Terbitkan Tugas</button>
           </div>
@@ -331,7 +331,7 @@ export function AssignmentsTab({ classId, role }: { classId: string; role: UserR
             <label htmlFor="sub-url">Tautan Google Drive / Dokumen (Opsional)</label>
             <input id="sub-url" type="url" className="input" placeholder="https://..." value={answerUrl} onChange={(e) => setAnswerUrl(e.target.value)} />
           </div>
-          <div className="dialog-foot" style={{ margin: '0 -1.4rem -1.35rem' }}>
+          <div className="dialog-foot" style={{ margin: '0 -24px -22px' }}>
             <button type="button" className="btn btn-soft" onClick={() => setSubmitTarget(null)}>Batal</button>
             <button type="submit" className="btn btn-primary">Kirim Jawaban</button>
           </div>
@@ -728,7 +728,7 @@ export function AttendanceTab({
             </div>
           ) : null}
 
-          <div className="dialog-foot" style={{ margin: '0 -1.4rem -1.35rem' }}>
+          <div className="dialog-foot" style={{ margin: '0 -24px -22px' }}>
             <button type="button" className="btn btn-soft" onClick={() => setOpenModal(false)}>Batal</button>
             <button type="submit" className="btn btn-primary">Buka Presensi</button>
           </div>
@@ -744,7 +744,7 @@ export function AttendanceTab({
         {proofTarget ? (
           <div className="dialog-body stack-sm">
             {proofTarget.face_photo_data ? (
-              <div style={{ borderRadius: '0.75rem', overflow: 'hidden', background: '#0C1B33', aspectRatio: '4 / 3' }}>
+              <div style={{ borderRadius: '16px', overflow: 'hidden', background: '#111111', aspectRatio: '4 / 3' }}>
                 <img
                   src={proofTarget.face_photo_data}
                   alt={`Swafoto presensi ${proofTarget.student_name}`}
@@ -781,7 +781,7 @@ export function AttendanceTab({
                 </div>
               ) : null}
             </div>
-            <div className="dialog-foot" style={{ margin: '0 -1.4rem -1.35rem' }}>
+            <div className="dialog-foot" style={{ margin: '0 -24px -22px' }}>
               <button type="button" className="btn btn-primary" onClick={() => setProofTarget(null)}>Tutup</button>
             </div>
           </div>
@@ -1015,7 +1015,7 @@ export function ForumTab({ classId, role }: { classId: string; role: UserRole })
             <label htmlFor="top-b">Detail Diskusi</label>
             <textarea id="top-b" className="textarea" required minLength={5} value={tBody} onChange={(e) => setTBody(e.target.value)} />
           </div>
-          <div className="dialog-foot" style={{ margin: '0 -1.4rem -1.35rem' }}>
+          <div className="dialog-foot" style={{ margin: '0 -24px -22px' }}>
             <button type="button" className="btn btn-soft" onClick={() => setTopicOpen(false)}>Batal</button>
             <button type="submit" className="btn btn-primary">Kirim Topik</button>
           </div>
@@ -1031,7 +1031,7 @@ export function ForumTab({ classId, role }: { classId: string; role: UserRole })
             <label htmlFor="cann-b">Isi Pengumuman</label>
             <textarea id="cann-b" className="textarea" required minLength={5} value={annBody} onChange={(e) => setAnnBody(e.target.value)} />
           </div>
-          <div className="dialog-foot" style={{ margin: '0 -1.4rem -1.35rem' }}>
+          <div className="dialog-foot" style={{ margin: '0 -24px -22px' }}>
             <button type="button" className="btn btn-soft" onClick={() => setAnnOpen(false)}>Batal</button>
             <button type="submit" className="btn btn-primary">Terbitkan</button>
           </div>

@@ -664,7 +664,7 @@ export function ExamRunnerClient({ examId }: { examId: string }) {
             Anda telah menjawab <strong>{answeredCount}</strong> dari <strong>{questions.length}</strong> soal.
             Seluruh jawaban akan dikirim secara atomik dan tidak dapat diubah lagi.
           </p>
-          <div className="dialog-foot" style={{ margin: '0 -1.4rem -1.35rem' }}>
+          <div className="dialog-foot" style={{ margin: '0 -24px -22px' }}>
             <button type="button" className="btn btn-soft" autoFocus onClick={() => setConfirmOpen(false)}>
               Periksa Lagi
             </button>

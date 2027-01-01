@@ -1,10 +1,10 @@
 'use client';
 
 import Link from 'next/link';
+import { createPortal } from 'react-dom';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
-  ArrowRight,
   BarChart3,
   BookOpen,
   Check,
@@ -12,7 +12,6 @@ import {
   Clock,
   Eye,
   FileText,
-  GripHorizontal,
   Plus,
   Radio,
   RotateCcw,
@@ -34,31 +33,42 @@ interface WidgetMeta {
   defaultSize: [number, number];
   min: [number, number];
   dark?: boolean;
+  stat?: boolean;
+  paletteIcon?: typeof BarChart3;
 }
 
 const COLS = 12;
 const GAP = 16;
-const ROW = 122;
+const ROW = 125;
 const STEP = ROW + GAP;
 
 const WIDGET_META: Record<string, WidgetMeta> = {
+  live: {
+    title: 'Ujian Live',
+    desc: 'Pantau timer dan jumlah peserta aktif',
+    defaultSize: [6, 2],
+    min: [5, 2],
+  },
   kpi_students: {
     title: 'Total Siswa',
     desc: 'Ringkasan siswa terdaftar di semua kelas',
     defaultSize: [3, 1],
     min: [2, 1],
+    stat: true,
+  },
+  kpi_pending: {
+    title: 'Esai Menunggu',
+    desc: 'Antrean jawaban esai menunggu nilai guru',
+    defaultSize: [3, 1],
+    min: [2, 1],
+    stat: true,
   },
   kpi_average: {
     title: 'Rata-rata Nilai',
     desc: 'Skor rata-rata seluruh ujian terkoreksi',
     defaultSize: [3, 1],
     min: [2, 1],
-  },
-  kpi_pending: {
-    title: 'Esai Perlu Koreksi',
-    desc: 'Antrean jawaban esai menunggu nilai guru',
-    defaultSize: [3, 1],
-    min: [2, 1],
+    stat: true,
   },
   kpi_classes: {
     title: 'Kelas & Materi',
@@ -66,61 +76,61 @@ const WIDGET_META: Record<string, WidgetMeta> = {
     defaultSize: [3, 1],
     min: [2, 1],
     dark: true,
+    stat: true,
   },
-  live: {
-    title: 'Ujian Live',
-    desc: 'Pantau timer dan jumlah peserta aktif',
-    defaultSize: [7, 2],
+  recent: {
+    title: 'Ujian Terbaru',
+    desc: 'Daftar dan filter status ujian kelas',
+    defaultSize: [8, 4],
     min: [5, 2],
   },
   insights: {
-    title: 'Sorotan & Rekomendasi',
+    title: 'Sorotan Lentera',
     desc: 'Tindakan prioritas dari data kelas nyata',
-    defaultSize: [5, 3],
-    min: [4, 2],
+    defaultSize: [4, 4],
+    min: [3, 2],
     dark: true,
-  },
-  recent: {
-    title: 'Daftar Ujian Terbaru',
-    desc: 'Tabel filter status ujian kelas',
-    defaultSize: [7, 3],
-    min: [5, 2],
   },
   scores: {
     title: 'Distribusi Nilai',
     desc: 'Grafik batang rentang nilai kelas',
     defaultSize: [5, 2],
     min: [4, 2],
+    paletteIcon: BarChart3,
   },
   top_students: {
     title: 'Peringkat Siswa',
-    desc: 'Siswa dengan rata-rata nilai tertinggi',
+    desc: 'Siswa dengan rata-rata tertinggi',
     defaultSize: [4, 2],
     min: [3, 2],
+    paletteIcon: Trophy,
   },
   module_progress: {
-    title: 'Progres Materi Kelas',
-    desc: 'Persentase penyelesaian modul per kelas',
+    title: 'Progres Materi',
+    desc: 'Penyelesaian modul tiap kelas',
     defaultSize: [4, 2],
     min: [3, 2],
+    paletteIcon: BookOpen,
   },
   proctor_watch: {
-    title: 'Monitor Pengawasan',
-    desc: 'Pantau siswa dengan catatan aktivitas',
-    defaultSize: [4, 2],
-    min: [3, 2],
+    title: 'Pengawasan',
+    desc: 'Pantau siswa perlu perhatian',
+    defaultSize: [3, 2],
+    min: [2, 2],
+    paletteIcon: AlertTriangle,
   },
 };
 
+const PALETTE_IDS = ['scores', 'top_students', 'module_progress', 'proctor_watch'];
+
 const DEFAULT_LAYOUT: BentoLayoutItem[] = [
-  { id: 'kpi_students', x: 0, y: 0, w: 3, h: 1 },
-  { id: 'kpi_average', x: 3, y: 0, w: 3, h: 1 },
-  { id: 'kpi_pending', x: 6, y: 0, w: 3, h: 1 },
-  { id: 'kpi_classes', x: 9, y: 0, w: 3, h: 1 },
-  { id: 'live', x: 0, y: 1, w: 7, h: 2 },
-  { id: 'insights', x: 7, y: 1, w: 5, h: 3 },
-  { id: 'recent', x: 0, y: 3, w: 7, h: 3 },
-  { id: 'scores', x: 7, y: 4, w: 5, h: 2 },
+  { id: 'live', x: 0, y: 0, w: 6, h: 2 },
+  { id: 'kpi_students', x: 6, y: 0, w: 3, h: 1 },
+  { id: 'kpi_pending', x: 9, y: 0, w: 3, h: 1 },
+  { id: 'kpi_average', x: 6, y: 1, w: 3, h: 1 },
+  { id: 'kpi_classes', x: 9, y: 1, w: 3, h: 1 },
+  { id: 'recent', x: 0, y: 2, w: 8, h: 4 },
+  { id: 'insights', x: 8, y: 2, w: 4, h: 4 },
 ];
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
@@ -150,12 +160,23 @@ function compactLayout(items: BentoLayoutItem[], heldId?: string): BentoLayoutIt
   return done;
 }
 
+function splitHeroTitle(title: string): [string, string] {
+  const colonIdx = title.indexOf(':');
+  if (colonIdx > 0 && colonIdx < title.length - 1) {
+    return [title.slice(0, colonIdx).trim(), title.slice(colonIdx + 1).trim()];
+  }
+  const words = title.trim().split(/\s+/);
+  if (words.length <= 1) return [title, ''];
+  return [words.slice(0, -1).join(' '), words[words.length - 1]];
+}
+
 export function BentoBoard() {
   const [data, setData] = useState<TeacherDashboardData | null>(null);
   const [layout, setLayout] = useState<BentoLayoutItem[]>(DEFAULT_LAYOUT);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [paletteSlot, setPaletteSlot] = useState<HTMLElement | null>(null);
   const [filter, setFilter] = useState<'all' | 'live' | 'scheduled' | 'closed' | 'draft'>('all');
   const [toast, setToast] = useState('');
   const [saving, setSaving] = useState(false);
@@ -163,6 +184,7 @@ export function BentoBoard() {
 
   const boardRef = useRef<HTMLDivElement>(null);
   const [boardWidth, setBoardWidth] = useState(1120);
+  const [boardReady, setBoardReady] = useState(false);
   const [editing, setEditing] = useState(false);
   const [activeDrag, setActiveDrag] = useState<{
     id: string;
@@ -198,6 +220,7 @@ export function BentoBoard() {
 
   useEffect(() => {
     fetchDashboard();
+    setPaletteSlot(document.getElementById('lentera-sidebar-palette'));
   }, []);
 
   useEffect(() => {
@@ -207,7 +230,13 @@ export function BentoBoard() {
     update();
     const ro = new ResizeObserver(update);
     ro.observe(el);
-    return () => ro.disconnect();
+    const raf = requestAnimationFrame(() => {
+      requestAnimationFrame(() => setBoardReady(true));
+    });
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+    };
   }, [loading]);
 
   const colWidth = (boardWidth + GAP) / COLS;
@@ -222,7 +251,7 @@ export function BentoBoard() {
         body: JSON.stringify({ layout }),
       });
       if (!res.ok) throw new Error();
-      showToast('Tata letak berhasil disimpan.');
+      showToast('Tata letak tersimpan.');
     } catch {
       showToast('Gagal menyimpan tata letak.');
     } finally {
@@ -233,7 +262,7 @@ export function BentoBoard() {
   const resetLayout = async () => {
     await fetch('/api/layout', { method: 'DELETE' });
     setLayout(DEFAULT_LAYOUT);
-    showToast('Tata letak dikembalikan ke standar.');
+    showToast('Tata letak dikembalikan.');
   };
 
   const addWidget = (id: string) => {
@@ -365,7 +394,7 @@ export function BentoBoard() {
 
   if (loading) {
     return (
-      <div className="stack-lg">
+      <div className="stack">
         <div className="card" style={{ padding: '2rem', textAlign: 'center' }}>
           <p className="muted">Memuat ringkasan dashboard guru...</p>
         </div>
@@ -384,27 +413,27 @@ export function BentoBoard() {
   const filteredExams = data.recentExams.filter((ex) => filter === 'all' || ex.status === filter);
   const maxBucket = Math.max(1, ...data.scoreDistribution.map((b) => b.count));
 
-  const renderWidgetHeader = (item: BentoLayoutItem, label: string, iconEl: React.ReactNode, compact = false) => (
-    <div className="between" style={{ gap: '0.5rem' }}>
-      <div
-        className="row bento-grip"
-        tabIndex={0}
-        role="group"
-        aria-label={`Geser widget ${label} (gunakan tombol panah, Shift+panah untuk ubah ukuran)`}
-        onPointerDown={(e) => startHold(e, item, 'move')}
-        onKeyDown={(e) => handleGripKeyDown(e, item)}
-        style={{ gap: '0.45rem', minInlineSize: 0 }}
-      >
-        <GripHorizontal size={14} opacity={0.5} aria-hidden="true" />
+  const renderStatWidget = (
+    item: BentoLayoutItem,
+    label: string,
+    value: React.ReactNode,
+    note: React.ReactNode,
+    iconEl: React.ReactNode,
+    isDark = false
+  ) => (
+    <>
+      <div className="row" style={{ gap: 8 }}>
         <h2
-          className="font-sans-heading truncate"
-          style={{ fontSize: compact ? '0.84rem' : '1rem', fontWeight: compact ? 600 : 700 }}
+          className="bento-grip truncate"
+          tabIndex={0}
+          role="group"
+          aria-label={`Geser widget ${label}`}
+          onPointerDown={(e) => startHold(e, item, 'move')}
+          onKeyDown={(e) => handleGripKeyDown(e, item)}
+          style={{ fontSize: 14, lineHeight: '20px', fontWeight: 400 }}
         >
           {label}
         </h2>
-      </div>
-      <div className="row" style={{ gap: '0.3rem', flexShrink: 0 }}>
-        {iconEl}
         <button
           type="button"
           className="bento-remove-btn"
@@ -412,167 +441,204 @@ export function BentoBoard() {
           aria-label={`Sembunyikan widget ${label}`}
           onClick={() => removeWidget(item.id)}
         >
-          <X size={14} aria-hidden="true" />
+          <X size={13} aria-hidden="true" />
         </button>
+        <span className={`dot dot-sm push ${isDark ? 'dot-accent' : 'dot-soft'}`}>
+          {iconEl}
+        </span>
       </div>
+      <strong className="bento-stat-val">{value}</strong>
+      <p className="muted truncate" style={{ fontSize: 13 }}>{note}</p>
+    </>
+  );
+
+  const renderWidgetHeader = (item: BentoLayoutItem, label: string, iconEl?: React.ReactNode) => (
+    <div className="row" style={{ gap: 8 }}>
+      <h2
+        className="bento-grip row truncate"
+        tabIndex={0}
+        role="group"
+        aria-label={`Geser widget ${label}`}
+        onPointerDown={(e) => startHold(e, item, 'move')}
+        onKeyDown={(e) => handleGripKeyDown(e, item)}
+        style={{ gap: 10, minInlineSize: 0 }}
+      >
+        {iconEl}
+        <span className="truncate">{label}</span>
+      </h2>
+      <button
+        type="button"
+        className="bento-remove-btn push"
+        title="Sembunyikan widget"
+        aria-label={`Sembunyikan widget ${label}`}
+        onClick={() => removeWidget(item.id)}
+      >
+        <X size={13} aria-hidden="true" />
+      </button>
     </div>
   );
+
+  const examRowIcon = (status: string) => {
+    if (status === 'live') return { cls: 'pill-blue', Icon: Radio };
+    if (status === 'scheduled') return { cls: 'pill-muted', Icon: Clock };
+    if (status === 'closed') return { cls: 'pill-teal', Icon: Check };
+    return { cls: 'pill-rust', Icon: Sparkles };
+  };
 
   const renderWidgetBody = (item: BentoLayoutItem) => {
     switch (item.id) {
       case 'kpi_students':
-        return (
-          <>
-            {renderWidgetHeader(item, 'Total Siswa', <Users size={16} color="var(--accent-teal)" aria-hidden="true" />, true)}
-            <div className="bento-stat-val">{data.stats.totalStudents}</div>
-            <p className="text-xs muted">Aktif di {data.stats.totalClasses} kelas</p>
-          </>
+        return renderStatWidget(
+          item,
+          'Total Siswa',
+          data.stats.totalStudents,
+          `Aktif di ${data.stats.totalClasses} kelas`,
+          <Users size={16} strokeWidth={1.7} aria-hidden="true" />
         );
       case 'kpi_average':
-        return (
-          <>
-            {renderWidgetHeader(item, 'Rata-rata Nilai', <Trophy size={16} color="var(--accent-amber)" aria-hidden="true" />, true)}
-            <div className="bento-stat-val">{data.stats.averageScore}%</div>
-            <p className="text-xs muted">Dari {data.stats.examsThisMonth} paket ujian</p>
-          </>
+        return renderStatWidget(
+          item,
+          'Rata-rata Nilai',
+          `${data.stats.averageScore}%`,
+          `Dari ${data.stats.examsThisMonth} paket ujian`,
+          <Trophy size={16} strokeWidth={1.7} aria-hidden="true" />
         );
       case 'kpi_pending':
-        return (
-          <>
-            {renderWidgetHeader(item, 'Esai Menunggu', <ClipboardCheck size={16} color="var(--accent-rust)" aria-hidden="true" />, true)}
-            <div className="bento-stat-val">{data.stats.pendingEssays}</div>
-            <Link href="/grading" className="text-xs" style={{ color: 'var(--accent-rust-ink)', fontWeight: 600 }}>
-              Buka antrean koreksi →
-            </Link>
-          </>
+        return renderStatWidget(
+          item,
+          'Esai Menunggu',
+          data.stats.pendingEssays,
+          <Link href="/grading" style={{ color: 'var(--accent-rust-ink)', fontWeight: 500 }}>
+            Periksa antrean koreksi
+          </Link>,
+          <ClipboardCheck size={16} strokeWidth={1.7} aria-hidden="true" />
         );
       case 'kpi_classes':
-        return (
-          <>
-            {renderWidgetHeader(item, 'Kelas & Materi', <BookOpen size={16} color="var(--accent-sky)" aria-hidden="true" />, true)}
-            <div className="bento-stat-val">
-              {data.stats.totalClasses} / {data.stats.totalModules}
-            </div>
-            <p className="text-xs muted">Kelas aktif &amp; modul terbit</p>
-          </>
+        return renderStatWidget(
+          item,
+          'Kelas & Materi',
+          `${data.stats.totalClasses} / ${data.stats.totalModules}`,
+          'Kelas aktif & modul terbit',
+          <BookOpen size={16} strokeWidth={1.7} aria-hidden="true" />,
+          true
         );
-      case 'live':
+      case 'live': {
         if (!data.liveExam) {
           return (
             <>
-              {renderWidgetHeader(item, 'Ujian Live', <Radio size={17} color="var(--ink-muted)" aria-hidden="true" />)}
-              <div className="bento-fit" style={{ placeContent: 'center', textAlign: 'center', gap: '0.6rem' }}>
-                <p className="secondary">Saat ini tidak ada ujian yang sedang berlangsung.</p>
-                <div>
-                  <Link href="/exams" className="btn btn-primary btn-sm">
-                    Kelola &amp; Mulai Ujian
-                  </Link>
-                </div>
+              {renderWidgetHeader(item, 'Ujian Live')}
+              <div className="bento-fit" style={{ justifyContent: 'center', alignItems: 'center', textAlign: 'center', gap: 12 }}>
+                <p className="muted">Saat ini tidak ada ujian yang sedang berlangsung.</p>
+                <Link href="/exams" className="btn btn-dark btn-sm">
+                  Kelola &amp; Mulai Ujian
+                </Link>
               </div>
             </>
           );
         }
+        const [prefix, pillText] = splitHeroTitle(data.liveExam.title);
         return (
           <>
-            <div className="between" style={{ gap: '0.5rem' }}>
-              <div
-                className="row bento-grip"
-                tabIndex={0}
-                onPointerDown={(e) => startHold(e, item, 'move')}
-                onKeyDown={(e) => handleGripKeyDown(e, item)}
-              >
-                <StatusPill label="Sedang Berlangsung" tone="blue" />
-                <span className="text-xs muted truncate">{data.liveExam.className}</span>
-              </div>
-              <div className="avatar-stack">
+            <div className="row" style={{ gap: 8 }}>
+              <StatusPill label="Sedang Live" tone="dark" />
+              <span className="pill pill-muted truncate">{data.liveExam.className}</span>
+              <span className="avatar-stack push">
                 {data.liveExam.participants.map((p) => (
-                  <AvatarBadge key={p.id} name={p.name} tone={p.avatar_tone} size="sm" />
+                  <AvatarBadge key={p.id} name={p.name} tone={p.avatar_tone} size="md" />
                 ))}
-              </div>
+              </span>
             </div>
 
-            <div className="bento-hero-title">{data.liveExam.title}</div>
+            <h2
+              className="bento-grip bento-hero-title truncate"
+              tabIndex={0}
+              onPointerDown={(e) => startHold(e, item, 'move')}
+              onKeyDown={(e) => handleGripKeyDown(e, item)}
+            >
+              {prefix} {pillText ? <span className="hero-pill">{pillText}</span> : null}
+            </h2>
 
-            <div className="between text-sm secondary" style={{ flexWrap: 'wrap' }}>
+            <div className="row" style={{ fontSize: 15, marginBlockStart: 'auto' }}>
               <span>
-                <strong>{data.liveExam.writingCount}</strong> sedang mengerjakan ·{' '}
-                <strong>{data.liveExam.finishedCount}</strong> selesai ·{' '}
-                <strong style={{ color: data.liveExam.flaggedCount > 0 ? 'var(--accent-rust-ink)' : 'inherit' }}>
-                  {data.liveExam.flaggedCount} perlu perhatian
-                </strong>
+                {data.liveExam.writingCount} mengerjakan · {data.liveExam.finishedCount} selesai
+                {data.liveExam.flaggedCount > 0 ? (
+                  <span style={{ color: 'var(--accent-rust-ink)', fontWeight: 500 }}>
+                    {' '}· {data.liveExam.flaggedCount} perlu perhatian
+                  </span>
+                ) : null}
               </span>
-              <span className="mono" style={{ fontWeight: 600 }}>
-                {data.liveExam.remainingMinutes} mnt tersisa
-              </span>
+              <span className="push tabular muted">{data.liveExam.remainingMinutes} mnt tersisa</span>
             </div>
 
             <div className="meter">
               <i style={{ width: `${data.liveExam.progressPercent}%` }} />
             </div>
 
-            <div className="row-wrap" style={{ marginBlockStart: 'auto' }}>
-              <Link href="/live" className="btn btn-dark btn-sm">
-                <Eye size={15} aria-hidden="true" />
-                <span>Pantau Pengawasan Live</span>
+            <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+              <Link href="/live" className="btn btn-dark">
+                <Eye size={18} strokeWidth={1.65} aria-hidden="true" />
+                <span>Pantau Live</span>
               </Link>
               <button
                 type="button"
-                className="btn btn-soft btn-sm"
+                className="btn btn-soft"
                 onClick={extendLiveExam}
                 disabled={extending}
               >
-                <Clock size={15} aria-hidden="true" />
+                <Clock size={18} strokeWidth={1.65} aria-hidden="true" />
                 <span>{extending ? 'Menambah...' : '+10 Menit'}</span>
               </button>
             </div>
           </>
         );
+      }
       case 'insights':
         return (
           <>
             {renderWidgetHeader(
               item,
-              'Sorotan & Tindak Lanjut',
-              <Sparkles size={16} color="var(--accent-sky)" aria-hidden="true" />
+              'Sorotan Lentera',
+              <span className="dot dot-sm dot-accent">
+                <Sparkles size={16} strokeWidth={1.7} aria-hidden="true" />
+              </span>
             )}
             <div className="bento-fit">
               {data.insights.length === 0 ? (
-                <p className="muted text-sm">Semua tugas telah tertangani. Tidak ada sorotan mendesak.</p>
+                <div className="insight-item">
+                  <h3 style={{ fontSize: 15, color: '#fff' }}>Semua terkendali</h3>
+                  <p className="muted" style={{ fontSize: 13 }}>Tidak ada tugas mendesak saat ini.</p>
+                </div>
               ) : (
                 data.insights.map((ins) => (
                   <Link key={ins.id} href={ins.href} className="insight-item">
-                    <div className="between" style={{ gap: '0.5rem' }}>
-                      <strong className="text-sm" style={{ color: 'var(--ink-on-dark)' }}>
-                        {ins.title}
-                      </strong>
-                      <ArrowRight size={14} color="var(--accent-sky)" aria-hidden="true" />
-                    </div>
-                    <span className="text-xs muted">{ins.description}</span>
-                    <span className="text-xs" style={{ color: 'var(--accent-sky)', fontWeight: 600 }}>
-                      {ins.cta}
-                    </span>
+                    <h3 style={{ fontSize: 15, lineHeight: '21px', fontWeight: 500, color: '#fff' }}>
+                      {ins.title}
+                    </h3>
+                    <p className="muted" style={{ fontSize: 13, lineHeight: '18px' }}>
+                      {ins.description}
+                    </p>
                   </Link>
                 ))
               )}
             </div>
+            <Link href="/grading" className="btn btn-white" style={{ flex: 'none' }}>
+              Tinjau Soal &amp; Koreksi
+            </Link>
           </>
         );
       case 'recent':
         return (
           <>
-            <div className="between" style={{ flexWrap: 'wrap', gap: '0.5rem' }}>
-              <div
-                className="row bento-grip"
+            <div className="row" style={{ flexWrap: 'wrap', gap: 10 }}>
+              <h2
+                className="bento-grip"
                 tabIndex={0}
                 onPointerDown={(e) => startHold(e, item, 'move')}
                 onKeyDown={(e) => handleGripKeyDown(e, item)}
               >
-                <GripHorizontal size={14} opacity={0.5} aria-hidden="true" />
-                <h2 className="font-sans-heading" style={{ fontSize: '1rem', fontWeight: 700 }}>
-                  Ujian Terbaru
-                </h2>
-              </div>
-              <div className="seg-tabs" role="group" aria-label="Filter status ujian">
+                Ujian Terbaru
+              </h2>
+              <div className="seg-tabs push" role="group" aria-label="Filter status ujian">
                 {(
                   [
                     ['all', 'Semua'],
@@ -593,82 +659,93 @@ export function BentoBoard() {
               </div>
             </div>
 
-            <div className="bento-fit table-wrapper" tabIndex={0} role="region" aria-label="Tabel ujian terbaru">
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>Ujian</th>
-                    <th>Kelas</th>
-                    <th>Siswa</th>
-                    <th>Hasil</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredExams.length === 0 ? (
-                    <tr>
-                      <td colSpan={5} style={{ textAlign: 'center', color: 'var(--ink-muted)' }}>
-                        Tidak ada ujian dengan status ini.
-                      </td>
-                    </tr>
-                  ) : (
-                    filteredExams.map((ex) => {
-                      const st = examStatusLabel(ex.status);
-                      return (
-                        <tr key={ex.id}>
-                          <th>
-                            <Link
-                              href={ex.status === 'live' ? '/live' : `/exams/${ex.id}/edit`}
-                              style={{ textDecoration: 'underline', textDecorationColor: 'var(--border-strong)' }}
-                            >
-                              {ex.title}
-                            </Link>
-                          </th>
-                          <td data-label="Kelas" className="secondary">
-                            {ex.className}
-                          </td>
-                          <td data-label="Siswa" className="tabular">
-                            {ex.studentCount}
-                          </td>
-                          <td data-label="Hasil" className="tabular">
-                            {ex.averageLabel}
-                          </td>
-                          <td data-label="Status">
-                            <StatusPill label={st.label} tone={st.tone} />
-                          </td>
-                        </tr>
-                      );
-                    })
-                  )}
-                </tbody>
-              </table>
+            <div className="exam-list-head">
+              <span>Ujian</span>
+              <span>Kelas</span>
+              <span>Siswa</span>
+              <span>Hasil</span>
+              <span>Status</span>
+            </div>
+
+            <div className="bento-fit" style={{ gap: 4 }}>
+              {filteredExams.length === 0 ? (
+                <p className="muted" style={{ textAlign: 'center', padding: '24px 0' }}>
+                  Tidak ada ujian dengan status ini.
+                </p>
+              ) : (
+                filteredExams.map((ex) => {
+                  const st = examStatusLabel(ex.status);
+                  const { cls, Icon } = examRowIcon(ex.status);
+                  return (
+                    <Link
+                      key={ex.id}
+                      href={ex.status === 'live' ? '/live' : `/exams/${ex.id}/edit`}
+                      className="exam-list-row"
+                    >
+                      <span className="row" style={{ minInlineSize: 0, gap: 12 }}>
+                        <span className={`dot pill ${cls}`}>
+                          <Icon size={17} strokeWidth={1.7} aria-hidden="true" />
+                        </span>
+                        <span style={{ minInlineSize: 0 }}>
+                          <span style={{ display: 'block', fontSize: 15, fontWeight: 500 }} className="truncate">
+                            {ex.title}
+                          </span>
+                          <span className="muted text-xs truncate" style={{ display: 'block' }}>
+                            {st.label}
+                          </span>
+                        </span>
+                      </span>
+                      <span className="truncate" style={{ fontSize: 13.5 }}>{ex.className}</span>
+                      <span className="tabular" style={{ fontSize: 14 }}>{ex.studentCount}</span>
+                      <span className="tabular muted" style={{ fontSize: 13.5 }}>{ex.averageLabel}</span>
+                      <span>
+                        <StatusPill label={st.label} tone={st.tone} />
+                      </span>
+                    </Link>
+                  );
+                })
+              )}
             </div>
           </>
         );
       case 'scores':
         return (
           <>
-            {renderWidgetHeader(
-              item,
-              'Distribusi Skor Kelas',
-              <BarChart3 size={16} color="var(--accent-teal)" aria-hidden="true" />
-            )}
+            <div className="row" style={{ gap: 8 }}>
+              <h2
+                className="bento-grip truncate"
+                tabIndex={0}
+                onPointerDown={(e) => startHold(e, item, 'move')}
+                onKeyDown={(e) => handleGripKeyDown(e, item)}
+              >
+                Distribusi Nilai
+              </h2>
+              <span className="pill pill-blue push">Rata-rata {data.stats.averageScore}%</span>
+              <button
+                type="button"
+                className="bento-remove-btn"
+                title="Sembunyikan widget"
+                aria-label="Sembunyikan widget Distribusi Nilai"
+                onClick={() => removeWidget(item.id)}
+              >
+                <X size={13} aria-hidden="true" />
+              </button>
+            </div>
             <div className="bar-chart" aria-label="Grafik distribusi nilai">
-              {data.scoreDistribution.map((bucket) => {
-                const heightPct = bucket.count > 0 ? Math.max(12, Math.round((bucket.count / maxBucket) * 100)) : 4;
+              {data.scoreDistribution.map((bucket, i) => {
+                const heightPct = bucket.count > 0 ? Math.max(12, Math.round((bucket.count / maxBucket) * 92)) : 4;
                 return (
                   <div key={bucket.label} className="bar-col">
-                    <span className="text-xs mono muted">{bucket.count}</span>
                     <div
                       className={`bar-fill${bucket.count === maxBucket && bucket.count > 0 ? ' is-peak' : ''}`}
-                      style={{ height: `${heightPct}%` }}
+                      style={{ height: `${heightPct}%`, animationDelay: `${i * 0.05}s` }}
                       title={`${bucket.label}: ${bucket.count} siswa`}
                     />
                   </div>
                 );
               })}
             </div>
-            <div className="bar-labels mono">
+            <div className="bar-labels">
               {data.scoreDistribution.map((bucket) => (
                 <span key={bucket.label}>{bucket.label}</span>
               ))}
@@ -678,22 +755,16 @@ export function BentoBoard() {
       case 'top_students':
         return (
           <>
-            {renderWidgetHeader(item, 'Peringkat Siswa', <Trophy size={16} color="var(--accent-amber)" aria-hidden="true" />)}
+            {renderWidgetHeader(item, 'Peringkat Siswa')}
             <div className="bento-fit">
               {data.topStudents.map((s) => (
-                <div key={s.id} className="between" style={{ paddingBlock: '0.2rem' }}>
-                  <div className="row" style={{ gap: '0.6rem', minInlineSize: 0 }}>
-                    <AvatarBadge name={s.name} tone={s.avatar_tone} size="sm" />
-                    <div style={{ minInlineSize: 0 }}>
-                      <div className="text-sm truncate" style={{ fontWeight: 600 }}>
-                        {s.name}
-                      </div>
-                      <div className="text-xs muted">
-                        {s.className} · {s.attempts} ujian
-                      </div>
-                    </div>
+                <div key={s.id} className="row" style={{ gap: 12 }}>
+                  <AvatarBadge name={s.name} tone={s.avatar_tone} size="md" />
+                  <div style={{ minInlineSize: 0 }}>
+                    <div style={{ fontSize: 15, fontWeight: 500 }} className="truncate">{s.name}</div>
+                    <div className="muted text-xs truncate">{s.className}</div>
                   </div>
-                  <span className="mono text-sm" style={{ fontWeight: 700, color: 'var(--accent-teal-ink)' }}>
+                  <span className="push tabular" style={{ fontSize: 15, fontWeight: 500 }}>
                     {s.averageScore}%
                   </span>
                 </div>
@@ -704,15 +775,15 @@ export function BentoBoard() {
       case 'module_progress':
         return (
           <>
-            {renderWidgetHeader(item, 'Progres Materi', <BookOpen size={16} color="var(--accent-blue)" aria-hidden="true" />)}
+            {renderWidgetHeader(item, 'Progres Materi')}
             <div className="bento-fit">
               {data.moduleProgress.map((mp) => (
                 <div key={mp.classId} className="stack-xs">
                   <div className="between text-xs">
-                    <Link href={`/classes/${mp.classId}`} className="truncate" style={{ fontWeight: 600 }}>
+                    <Link href={`/classes/${mp.classId}`} className="truncate" style={{ fontWeight: 500, fontSize: 14 }}>
                       {mp.className}
                     </Link>
-                    <span className="mono muted">{mp.percent}%</span>
+                    <span className="tabular muted">{mp.percent}%</span>
                   </div>
                   <div className="meter">
                     <i style={{ width: `${mp.percent}%` }} />
@@ -725,12 +796,8 @@ export function BentoBoard() {
       case 'proctor_watch':
         return (
           <>
-            {renderWidgetHeader(
-              item,
-              'Monitor Pengawasan',
-              <AlertTriangle size={16} color="var(--accent-rust)" aria-hidden="true" />
-            )}
-            <div className="bento-fit" style={{ alignContent: 'center' }}>
+            {renderWidgetHeader(item, 'Monitor Pengawasan')}
+            <div className="bento-fit" style={{ justifyContent: 'center' }}>
               {data.flaggedSnapshot ? (
                 <div className="stack-sm">
                   <div className="row">
@@ -739,14 +806,14 @@ export function BentoBoard() {
                       tone={data.flaggedSnapshot.avatar_tone}
                       size="md"
                     />
-                    <div>
-                      <div style={{ fontWeight: 700 }}>{data.flaggedSnapshot.studentName}</div>
+                    <div style={{ minInlineSize: 0 }}>
+                      <div style={{ fontWeight: 600 }} className="truncate">{data.flaggedSnapshot.studentName}</div>
                       <div className="text-xs" style={{ color: 'var(--accent-rust-ink)' }}>
                         {data.flaggedSnapshot.eventCount} catatan aktivitas
                       </div>
                     </div>
                   </div>
-                  <p className="text-xs secondary">{data.flaggedSnapshot.lastMessage}</p>
+                  <p className="text-xs muted">{data.flaggedSnapshot.lastMessage}</p>
                   <Link href="/live" className="btn btn-rust btn-sm">
                     Tindak Lanjuti Live
                   </Link>
@@ -764,40 +831,73 @@ export function BentoBoard() {
 
   const firstName = data.user.name.replace(/^(Ibu|Pak)\s+/i, '').split(' ')[0];
 
+  const sidebarPalette = (
+    <div className="side-palette">
+      <p className="muted" style={{ paddingInline: 8, fontSize: 13 }}>Widget</p>
+      {PALETTE_IDS.map((id) => {
+        const meta = WIDGET_META[id];
+        const Icon = meta.paletteIcon || BarChart3;
+        const active = layout.some((i) => i.id === id);
+        return (
+          <button
+            key={id}
+            type="button"
+            className="side-palette-btn"
+            disabled={active}
+            onClick={() => addWidget(id)}
+          >
+            <span className="dot">
+              <Icon size={18} strokeWidth={1.65} aria-hidden="true" />
+            </span>
+            <span style={{ minInlineSize: 0 }}>
+              <b>{meta.title}</b>
+              <span className="muted text-xs">{meta.defaultSize.join(' × ')} sel</span>
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+
   return (
     <div>
+      {paletteSlot ? createPortal(sidebarPalette, paletteSlot) : null}
+
       <header className="page-head">
         <div>
-          {data.activeTerm ? (
-            <span className="pill pill-teal" style={{ marginBlockEnd: '0.4rem' }}>
-              {data.activeTerm.name}
-            </span>
-          ) : null}
           <h1>Selamat datang, {firstName}</h1>
           <p>
-            {data.liveExam
-              ? `1 ujian sedang berlangsung (${data.liveExam.title}), `
-              : 'Tidak ada ujian live saat ini, '}
-            {data.stats.pendingEssays} jawaban esai menunggu koreksi.
+            {data.activeTerm ? `${data.activeTerm.name} · ` : ''}
+            {data.liveExam ? '1 ujian berlangsung' : 'Tidak ada ujian live'},{' '}
+            {data.stats.pendingEssays} esai menunggu
           </p>
         </div>
 
-        <div className="row-wrap">
-          <button type="button" className="btn" onClick={() => setDrawerOpen(true)}>
+        <div className="row" style={{ gap: 8, flexWrap: 'wrap', flexShrink: 0 }}>
+          <button
+            type="button"
+            className="btn mobile-widget-btn"
+            onClick={() => setDrawerOpen(true)}
+          >
             <SlidersHorizontal size={16} aria-hidden="true" />
-            <span>Kelola Widget</span>
+            <span>Widget</span>
           </button>
-          <button type="button" className="btn btn-soft" onClick={resetLayout}>
-            <RotateCcw size={15} aria-hidden="true" />
+          <button type="button" className="btn desktop-only-btn" onClick={resetLayout}>
+            <RotateCcw size={16} strokeWidth={1.7} aria-hidden="true" />
             <span>Reset</span>
           </button>
-          <button type="button" className="btn btn-dark" onClick={saveLayout} disabled={saving}>
-            <Save size={15} aria-hidden="true" />
-            <span>{saving ? 'Menyimpan...' : 'Simpan Tata Letak'}</span>
+          <button
+            type="button"
+            className="btn btn-dark desktop-only-btn"
+            onClick={saveLayout}
+            disabled={saving}
+          >
+            <Save size={16} strokeWidth={1.7} aria-hidden="true" />
+            <span>{saving ? 'Menyimpan...' : 'Simpan tata letak'}</span>
           </button>
           <Link href="/exams" className="btn btn-primary">
-            <FileText size={16} aria-hidden="true" />
-            <span>Buat Ujian</span>
+            <FileText size={16} strokeWidth={1.7} aria-hidden="true" />
+            <span>Buat ujian</span>
           </Link>
         </div>
       </header>
@@ -847,7 +947,7 @@ export function BentoBoard() {
           return (
             <article
               key={item.id}
-              className={`bento-widget${meta.dark ? ' is-dark' : ''}${isHeld ? ' is-held' : ''}${isHeld && activeDrag.mode === 'size' ? ' is-sizing' : ''}`}
+              className={`bento-widget${!boardReady ? ' no-motion' : ''}${meta.stat ? ' is-stat' : ''}${meta.dark ? ' is-dark' : ''}${isHeld ? ' is-held' : ''}${isHeld && activeDrag.mode === 'size' ? ' is-sizing' : ''}`}
               style={{
                 transform: `translate(${tx}px, ${ty}px)`,
                 width: `${Math.max(120, tw)}px`,
@@ -873,8 +973,8 @@ export function BentoBoard() {
           <aside className="widget-drawer" aria-label="Katalog widget dashboard">
             <div className="between">
               <div>
-                <h2 style={{ fontSize: '1.25rem' }}>Kelola Widget</h2>
-                <p className="text-xs muted">Tambahkan atau aktifkan panel sesuai kebutuhan Anda.</p>
+                <h2>Kelola Widget</h2>
+                <p className="text-xs muted">Aktifkan panel sesuai kebutuhan Anda.</p>
               </div>
               <button
                 type="button"
@@ -893,12 +993,10 @@ export function BentoBoard() {
                   <div
                     key={id}
                     className="card-subtle between"
-                    style={{ gap: '0.65rem', padding: '0.85rem' }}
+                    style={{ gap: 10, padding: 14 }}
                   >
                     <div style={{ minInlineSize: 0 }}>
-                      <div className="text-sm" style={{ fontWeight: 700 }}>
-                        {meta.title}
-                      </div>
+                      <div style={{ fontSize: 14.5, fontWeight: 600 }}>{meta.title}</div>
                       <div className="text-xs muted">{meta.desc}</div>
                     </div>
                     {active ? (
@@ -913,7 +1011,7 @@ export function BentoBoard() {
                     ) : (
                       <button
                         type="button"
-                        className="btn btn-sm btn-primary"
+                        className="btn btn-sm btn-dark"
                         onClick={() => addWidget(id)}
                       >
                         <Plus size={14} aria-hidden="true" />
@@ -930,7 +1028,7 @@ export function BentoBoard() {
 
       {toast ? (
         <div className="toast" role="status" aria-live="polite">
-          <Check size={16} color="var(--accent-sky)" aria-hidden="true" />
+          <Check size={16} color="var(--blue-pop)" aria-hidden="true" />
           <span>{toast}</span>
         </div>
       ) : null}

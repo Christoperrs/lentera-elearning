@@ -351,7 +351,7 @@ export function StudentDashboard() {
             </div>
           ) : null}
 
-          <div className="dialog-foot" style={{ margin: '0 -1.4rem -1.35rem' }}>
+          <div className="dialog-foot" style={{ margin: '0 -24px -22px' }}>
             <button type="button" className="btn btn-soft" onClick={() => setJoinOpen(false)}>
               Batal
             </button>

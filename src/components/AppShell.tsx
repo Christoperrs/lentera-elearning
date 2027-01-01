@@ -2,16 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import {
-  BarChart3,
   BookOpen,
   ClipboardCheck,
   FileSpreadsheet,
   FileText,
   LayoutGrid,
   LogOut,
-  Menu,
   Radio,
   ShieldCheck,
   Trophy,
@@ -29,10 +27,6 @@ export function AppShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const headerRef = useRef<HTMLElement>(null);
-  const innerRef = useRef<HTMLDivElement>(null);
-  const menuRef = useRef<HTMLUListElement>(null);
-  const [isWide, setIsWide] = useState(true);
   const [loggingOut, setLoggingOut] = useState(false);
 
   const navItems =
@@ -46,7 +40,7 @@ export function AppShell({
           { href: '/dashboard', label: 'Ringkasan', icon: LayoutGrid },
           { href: '/classes', label: 'Kelas & Materi', icon: BookOpen },
           { href: '/exams', label: 'Ujian', icon: FileText },
-          { href: '/live', label: 'Pengawasan Live', icon: Radio },
+          { href: '/live', label: 'Ujian Live', icon: Radio },
           { href: '/grading', label: 'Koreksi & Nilai', icon: ClipboardCheck },
         ]
       : [
@@ -57,57 +51,7 @@ export function AppShell({
         ];
 
   const roleLabel = user.role === 'admin' ? 'Admin' : user.role === 'teacher' ? 'Guru' : 'Siswa';
-
-  useEffect(() => {
-    const header = headerRef.current;
-    const inner = innerRef.current;
-    const menu = menuRef.current;
-    if (!header || !inner || !menu) return;
-
-    let lastHeaderWidth = header.clientWidth;
-
-    const measure = (force = false) => {
-      if (!force && !header.classList.contains('is-wide') && header.clientWidth <= lastHeaderWidth) {
-        return;
-      }
-      lastHeaderWidth = header.clientWidth;
-
-      const wasOpen = (() => {
-        try {
-          return menu.matches(':popover-open');
-        } catch {
-          return false;
-        }
-      })();
-
-      header.classList.add('is-measuring');
-      header.classList.add('is-wide');
-      menu.removeAttribute('popover');
-
-      const fits = inner.scrollWidth <= inner.clientWidth + 1;
-      if (fits) {
-        setIsWide(true);
-      } else {
-        header.classList.remove('is-wide');
-        menu.setAttribute('popover', 'auto');
-        setIsWide(false);
-        if (wasOpen && typeof menu.showPopover === 'function') {
-          try {
-            menu.showPopover();
-          } catch {
-            // ignore
-          }
-        }
-      }
-      requestAnimationFrame(() => header.classList.remove('is-measuring'));
-    };
-
-    measure(true);
-    const ro = new ResizeObserver(() => measure(false));
-    ro.observe(header);
-    ro.observe(menu);
-    return () => ro.disconnect();
-  }, [user.role]);
+  const shortName = user.name.replace(/^(Ibu|Pak|Bpk\.|Dr\.|Prof\.)\s+/i, '').split(' ')[0];
 
   const handleLogout = async () => {
     setLoggingOut(true);
@@ -121,91 +65,59 @@ export function AppShell({
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
-  const closeMenuIfNarrow = () => {
-    const menu = menuRef.current;
-    if (!isWide && menu && typeof menu.hidePopover === 'function') {
-      try {
-        menu.hidePopover();
-      } catch {
-        // ignore
-      }
-    }
-  };
-
   return (
-    <div>
-      <header ref={headerRef} className="site-header is-wide no-print">
-        <div ref={innerRef} className="header-inner">
-          <Link href={user.role === 'admin' ? '/admin' : '/dashboard'} className="brand-link">
-            <span className="brand-badge">
-              <BrandMark size={19} />
-            </span>
-            <span>Lentera</span>
-            <span className="brand-subtitle">{roleLabel}</span>
-          </Link>
+    <div className="app-shell">
+      <aside className="side no-print">
+        <Link href={user.role === 'admin' ? '/admin' : '/dashboard'} className="side-brand">
+          <span className="side-brand-icon">
+            <BrandMark size={22} />
+          </span>
+          <span>Lentera</span>
+        </Link>
 
-          <nav className="site-nav" aria-label="Navigasi utama">
-            <button
-              className="menu-button"
-              type="button"
-              popoverTarget="lentera-site-menu"
-              popoverTargetAction="toggle"
-              aria-controls="lentera-site-menu"
-            >
-              <Menu size={18} aria-hidden="true" />
-              <span>Menu</span>
-            </button>
-
-            <ul ref={menuRef} id="lentera-site-menu" className="site-menu">
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                const active = isActive(item.href);
-                return (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      aria-current={active ? 'page' : undefined}
-                      onClick={closeMenuIfNarrow}
-                    >
-                      <Icon size={16} aria-hidden="true" />
-                      <span>{item.label}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
-
-          <div className="header-actions">
-            {user.role === 'teacher' ? (
+        <nav className="side-nav" aria-label="Navigasi utama">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active = isActive(item.href);
+            return (
               <Link
-                href="/grading?tab=analytics"
-                className="icon-btn analytics-shortcut"
-                title="Analitik Nilai"
-                aria-label="Analitik Nilai"
+                key={item.href}
+                href={item.href}
+                className="side-nav-link"
+                aria-current={active ? 'page' : undefined}
               >
-                <BarChart3 size={17} aria-hidden="true" />
+                <Icon size={18} strokeWidth={1.65} aria-hidden="true" />
+                <span>{item.label}</span>
               </Link>
-            ) : null}
-            <Link href="/profile" className="user-pill" title="Pengaturan Profil">
-              <AvatarBadge name={user.name} tone={user.avatar_tone} size="sm" />
-              <span className="user-pill-name">{user.name.split(' ').slice(0, 2).join(' ')}</span>
-            </Link>
-            <button
-              type="button"
-              className="icon-btn"
-              onClick={handleLogout}
-              disabled={loggingOut}
-              title="Keluar"
-              aria-label="Keluar dari akun"
-            >
-              <LogOut size={16} aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-      </header>
+            );
+          })}
+        </nav>
 
-      <main className="container page-shell">{children}</main>
+        {/* BentoBoard portals its Widget palette here on /dashboard */}
+        <div id="lentera-sidebar-palette" className="side-palette-slot" />
+
+        <div className="side-footer">
+          <Link href="/profile" className="side-user-pill" title="Pengaturan Profil">
+            <AvatarBadge name={user.name} tone={user.avatar_tone} size="sm" />
+            <span className="side-user-meta">
+              <span className="side-user-name">{shortName}</span>
+              <span className="side-user-role">{roleLabel}</span>
+            </span>
+          </Link>
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={handleLogout}
+            disabled={loggingOut}
+            title="Keluar"
+            aria-label="Keluar dari akun"
+          >
+            <LogOut size={16} strokeWidth={1.75} aria-hidden="true" />
+          </button>
+        </div>
+      </aside>
+
+      <main className="app-main">{children}</main>
     </div>
   );
 }

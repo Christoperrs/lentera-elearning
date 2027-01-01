@@ -666,7 +666,7 @@ export function ClassDetailClient({ classId, role }: { classId: string; role: Us
             <span>Terbitkan langsung agar dapat dibaca siswa</span>
           </label>
 
-          <div className="dialog-foot" style={{ margin: '0 -1.4rem -1.35rem' }}>
+          <div className="dialog-foot" style={{ margin: '0 -24px -22px' }}>
             <button type="button" className="btn btn-soft" onClick={() => setModModalOpen(false)}>
               Batal
             </button>

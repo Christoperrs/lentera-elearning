@@ -1,18 +1,12 @@
 import type { Metadata } from 'next';
-import { Fraunces, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
+import { JetBrains_Mono, Urbanist } from 'next/font/google';
 import './globals.css';
 import { ClientPolyfills } from '@/components/ClientPolyfills';
 
-const plusJakarta = Plus_Jakarta_Sans({
+const urbanist = Urbanist({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
   variable: '--font-sans',
-});
-
-const fraunces = Fraunces({
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  variable: '--font-display',
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -31,7 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="id"
-      className={`${plusJakarta.variable} ${fraunces.variable} ${jetbrainsMono.variable}`}
+      className={`${urbanist.variable} ${jetbrainsMono.variable}`}
     >
       <body>
         <ClientPolyfills />

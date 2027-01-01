@@ -534,7 +534,7 @@ export function AdminPanelClient() {
             <input type="checkbox" checked={termActive} onChange={(e) => setTermActive(e.target.checked)} />
             <span>Jadikan sebagai periode aktif sekarang</span>
           </label>
-          <div className="dialog-foot" style={{ margin: '0 -1.4rem -1.35rem' }}>
+          <div className="dialog-foot" style={{ margin: '0 -24px -22px' }}>
             <button type="button" className="btn btn-soft" onClick={() => setTermOpen(false)}>Batal</button>
             <button type="submit" className="btn btn-primary">Simpan</button>
           </div>
@@ -567,7 +567,7 @@ export function AdminPanelClient() {
             <label htmlFor="u-pass">Kata Sandi Awal</label>
             <input id="u-pass" className="input mono" required minLength={8} value={uPass} onChange={(e) => setUPass(e.target.value)} />
           </div>
-          <div className="dialog-foot" style={{ margin: '0 -1.4rem -1.35rem' }}>
+          <div className="dialog-foot" style={{ margin: '0 -24px -22px' }}>
             <button type="button" className="btn btn-soft" onClick={() => setUserOpen(false)}>Batal</button>
             <button type="submit" className="btn btn-primary">Buat Akun</button>
           </div>
@@ -587,7 +587,7 @@ export function AdminPanelClient() {
             <input type="checkbox" checked={annPin} onChange={(e) => setAnnPin(e.target.checked)} />
             <span>Sematkan di bagian atas beranda semua pengguna</span>
           </label>
-          <div className="dialog-foot" style={{ margin: '0 -1.4rem -1.35rem' }}>
+          <div className="dialog-foot" style={{ margin: '0 -24px -22px' }}>
             <button type="button" className="btn btn-soft" onClick={() => setAnnOpen(false)}>Batal</button>
             <button type="submit" className="btn btn-primary">Terbitkan</button>
           </div>

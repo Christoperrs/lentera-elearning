@@ -6,7 +6,7 @@ export function BrandMark({ size = 20 }: { size?: number }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="2.1"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -16,7 +16,7 @@ export function BrandMark({ size = 20 }: { size?: number }) {
       <path d="M6 20h12" />
       <path d="M9 16l-1 4" />
       <path d="M15 16l1 4" />
-      <circle cx="12" cy="11" r="1.5" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="11" r="1.8" fill="#93c5fd" stroke="none" />
     </svg>
   );
 }

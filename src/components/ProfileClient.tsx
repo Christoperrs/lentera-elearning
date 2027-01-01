@@ -93,10 +93,10 @@ export function ProfileClient({ initialUser }: { initialUser: SessionUser }) {
         <div className="field">
           <label htmlFor="pf-tone">Warna Inisial Avatar</label>
           <select id="pf-tone" className="select" value={tone} onChange={(e) => setTone(e.target.value as AvatarTone)}>
-            <option value="teal">Biru Cobalt</option>
-            <option value="amber">Kuning Amber</option>
-            <option value="blue">Biru Langit</option>
-            <option value="rust">Terracotta</option>
+            <option value="teal">Biru Langit</option>
+            <option value="amber">Biru Muda</option>
+            <option value="blue">Biru Pastel</option>
+            <option value="rust">Coral</option>
           </select>
         </div>
 

@@ -336,7 +336,7 @@ export function AttendanceCheckinModal({
                 aspectRatio: '4 / 3',
                 borderRadius: '0.75rem',
                 overflow: 'hidden',
-                background: '#0C1B33',
+                background: '#111111',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -371,8 +371,8 @@ export function AttendanceCheckinModal({
                         inlineSize: '50%',
                         blockSize: '74%',
                         borderRadius: '50%',
-                        border: `2.5px dashed ${faceDetected ? '#34D399' : '#7DD3FC'}`,
-                        boxShadow: '0 0 0 999px rgba(12, 27, 51, 0.36)',
+                        border: `2.5px dashed ${faceDetected ? '#7cc4ff' : '#93c5fd'}`,
+                        boxShadow: '0 0 0 999px rgba(17, 17, 17, 0.4)',
                         pointerEvents: 'none',
                       }}
                     />
@@ -490,7 +490,7 @@ export function AttendanceCheckinModal({
           </div>
         ) : null}
 
-        <div className="dialog-foot" style={{ margin: '0 -1.4rem -1.35rem' }}>
+        <div className="dialog-foot" style={{ margin: '0 -24px -22px' }}>
           <button
             type="button"
             className="btn btn-soft"

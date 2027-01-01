@@ -289,7 +289,7 @@ export function ExamBuilderClient({ examId }: { examId: string }) {
                 <span>{savingExam ? 'Menyimpan...' : 'Simpan Pengaturan'}</span>
               </button>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.75rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(200px, 1.8fr) minmax(150px, 1.1fr) 96px 96px', gap: 12 }}>
               <div className="field">
                 <label htmlFor="bld-title">Judul Ujian</label>
                 <input id="bld-title" className="input" value={title} onChange={(e) => setTitle(e.target.value)} />
@@ -350,10 +350,10 @@ export function ExamBuilderClient({ examId }: { examId: string }) {
                     <span className="mono text-xs muted">{q.points} poin</span>
                   </div>
 
-                  <div className="row" style={{ gap: '0.4rem' }}>
+                  <div className="row" style={{ gap: 8 }}>
                     <button
                       type="button"
-                      className={`btn btn-sm ${q.approved ? 'btn-soft' : 'btn-primary'}`}
+                      className={`btn btn-sm ${q.approved ? 'btn-soft' : 'btn-dark'}`}
                       onClick={() => toggleApprove(q)}
                     >
                       <Check size={14} aria-hidden="true" />
@@ -368,14 +368,14 @@ export function ExamBuilderClient({ examId }: { examId: string }) {
                       aria-label={`Hapus soal ${idx + 1}`}
                       onClick={() => deleteQuestion(q.id)}
                     >
-                      <Trash2 size={14} color="var(--accent-rust)" aria-hidden="true" />
+                      <Trash2 size={14} color="var(--accent-rust-solid)" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
 
-                <h3 className="font-sans-heading" style={{ fontSize: '1.05rem', fontWeight: 600 }}>
+                <h2 style={{ fontSize: 19, lineHeight: '26px', fontWeight: 500 }}>
                   {q.prompt}
-                </h3>
+                </h2>
 
                 {q.type === 'mcq' ? (
                   <div className="option-grid">
@@ -411,30 +411,27 @@ export function ExamBuilderClient({ examId }: { examId: string }) {
         </div>
 
         {/* Sticky Sidebar: Progress & Quality Check */}
-        <aside className="stack" style={{ position: 'sticky', insetBlockStart: '88px' }}>
+        <aside className="stack" style={{ position: 'sticky', insetBlockStart: 16 }}>
           <div className="card-dark stack-sm">
-            <h2 style={{ fontSize: '1.15rem', color: 'var(--ink-on-dark)' }}>Ringkasan Paket</h2>
-            <div className="between text-sm">
-              <span className="muted">Persetujuan Soal</span>
-              <strong className="mono">
-                {approvedCount}/{questions.length}
-              </strong>
-            </div>
+            <h2 style={{ fontSize: 20, color: '#ffffff' }}>Progres Paket</h2>
+            <p style={{ fontSize: 16, marginBlock: 4 }}>
+              <b className="tabular">{approvedCount}</b> dari {questions.length} disetujui
+            </p>
             <div className="meter meter-dark">
               <i style={{ width: `${questions.length ? (approvedCount / questions.length) * 100 : 0}%` }} />
             </div>
-            <div className="stack-xs text-xs muted" style={{ paddingBlockStart: '0.35rem' }}>
+            <div className="stack-xs text-xs muted" style={{ paddingBlockStart: 8 }}>
               <div className="between">
                 <span>Pilihan Ganda</span>
-                <span className="mono">{mcqCount} soal</span>
+                <span className="tabular">{mcqCount} soal</span>
               </div>
               <div className="between">
                 <span>Esai / Uraian</span>
-                <span className="mono">{essayCount} soal</span>
+                <span className="tabular">{essayCount} soal</span>
               </div>
               <div className="between">
                 <span>Total Bobot Skor</span>
-                <span className="mono" style={{ color: 'var(--accent-sky)', fontWeight: 700 }}>
+                <span className="tabular" style={{ color: 'var(--blue-pop)', fontWeight: 600 }}>
                   {totalPoints} poin
                 </span>
               </div>
@@ -442,15 +439,23 @@ export function ExamBuilderClient({ examId }: { examId: string }) {
           </div>
 
           <div className="card stack-sm">
-            <h2 style={{ fontSize: '1.05rem' }}>Pemeriksaan Kualitas</h2>
-            <ul className="stack-xs">
+            <h2 style={{ fontSize: 20 }}>Pemeriksaan kualitas</h2>
+            <ul className="quality-checks">
               {qualityChecks.map((check) => (
-                <li key={check.label} className="row text-sm" style={{ gap: '0.55rem' }}>
-                  {check.ok ? (
-                    <CheckCircle2 size={16} color="var(--accent-teal)" aria-hidden="true" />
-                  ) : (
-                    <Circle size={16} color="var(--ink-muted)" aria-hidden="true" />
-                  )}
+                <li key={check.label}>
+                  <span
+                    className="dot dot-xs"
+                    style={{
+                      background: check.ok ? 'var(--accent-teal-soft)' : 'var(--page)',
+                      color: check.ok ? 'var(--accent-teal-ink)' : 'var(--muted)',
+                    }}
+                  >
+                    {check.ok ? (
+                      <Check size={16} strokeWidth={2} aria-hidden="true" />
+                    ) : (
+                      <Circle size={14} strokeWidth={1.75} aria-hidden="true" />
+                    )}
+                  </span>
                   <span className={check.ok ? '' : 'muted'}>{check.label}</span>
                 </li>
               ))}
@@ -571,7 +576,7 @@ export function ExamBuilderClient({ examId }: { examId: string }) {
             />
           </div>
 
-          <div className="dialog-foot" style={{ margin: '0 -1.4rem -1.35rem' }}>
+          <div className="dialog-foot" style={{ margin: '0 -24px -22px' }}>
             <button type="button" className="btn btn-soft" onClick={() => setQOpen(false)}>
               Batal
             </button>

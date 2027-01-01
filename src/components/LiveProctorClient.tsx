@@ -3,17 +3,14 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import {
-  AlertTriangle,
   Check,
   Clock,
   Send,
-  ShieldCheck,
   Square,
 } from 'lucide-react';
 import { AvatarBadge } from './AvatarBadge';
 import { ModalDialog } from './ModalDialog';
-import { StatusPill } from './StatusPill';
-import { formatCountdown, formatTimeOnly } from '@/lib/format';
+import { formatCountdown, formatTimeOnly, getInitials } from '@/lib/format';
 import type { AvatarTone } from '@/lib/types';
 
 interface LiveExamSummary {
@@ -189,7 +186,7 @@ export function LiveProctorClient() {
 
   if (liveExams.length === 0) {
     return (
-      <div className="stack-lg">
+      <div className="stack view-rise">
         <header className="page-head" style={{ marginBlockEnd: 0 }}>
           <div>
             <h1>Pengawasan Ujian Live</h1>
@@ -197,8 +194,8 @@ export function LiveProctorClient() {
           </div>
         </header>
         <div className="card stack" style={{ padding: '2.5rem', textAlign: 'center', justifyItems: 'center' }}>
-          <p className="secondary">Tidak ada ujian berstatus Live saat ini.</p>
-          <Link href="/exams" className="btn btn-primary">
+          <p className="muted">Tidak ada ujian berstatus Live saat ini.</p>
+          <Link href="/exams" className="btn btn-dark">
             Buka Daftar Ujian untuk Memulai
           </Link>
         </div>
@@ -209,21 +206,18 @@ export function LiveProctorClient() {
   const activeParticipant = feed?.participants.find((p) => p.id === selectedAttemptId) || null;
 
   return (
-    <div className="stack-lg">
+    <div className="stack view-rise">
       <header className="page-head" style={{ marginBlockEnd: 0 }}>
         <div>
-          <div className="row" style={{ gap: '0.5rem', marginBlockEnd: '0.25rem' }}>
-            <StatusPill label="Sedang Dipantau" tone="blue" />
-            {feed ? <span className="text-sm muted">{feed.exam.class_name}</span> : null}
-          </div>
           <h1>{feed?.exam.title || 'Pengawasan Ujian Live'}</h1>
+          <p>{feed ? `${feed.exam.class_name} · Pemantauan langsung real-time` : 'Memuat...'}</p>
         </div>
 
         <div className="row-wrap">
           {liveExams.length > 1 ? (
             <select
               className="select"
-              style={{ inlineSize: 'auto' }}
+              style={{ inlineSize: 'auto', background: '#fff' }}
               value={selectedExamId}
               onChange={(e) => setSelectedExamId(e.target.value)}
             >
@@ -235,11 +229,11 @@ export function LiveProctorClient() {
             </select>
           ) : null}
 
-          <span className="btn mono" style={{ cursor: 'default' }}>
-            <Clock size={16} aria-hidden="true" />
+          <span className="btn tabular" style={{ cursor: 'default' }}>
+            <Clock size={18} strokeWidth={1.65} aria-hidden="true" />
             <span>{formatCountdown(countdown)}</span>
           </span>
-          <button type="button" className="btn btn-soft" onClick={extendTime}>
+          <button type="button" className="btn" onClick={extendTime}>
             +10 Menit
           </button>
           <button type="button" className="btn btn-rust" onClick={() => setEndOpen(true)}>
@@ -251,58 +245,39 @@ export function LiveProctorClient() {
 
       {feed ? (
         <>
-          <div className="row-wrap" style={{ gap: '2rem' }}>
-            <div>
-              <strong className="font-display" style={{ fontSize: '2.2rem', marginInlineEnd: '0.4rem' }}>
-                {feed.summary.writing}
-              </strong>
-              <span className="secondary">sedang mengerjakan</span>
-            </div>
-            <div>
-              <strong className="font-display" style={{ fontSize: '2.2rem', marginInlineEnd: '0.4rem' }}>
-                {feed.summary.finished}
-              </strong>
-              <span className="secondary">selesai</span>
-            </div>
-            <div>
-              <strong
-                className="font-display"
-                style={{
-                  fontSize: '2.2rem',
-                  marginInlineEnd: '0.4rem',
-                  color: feed.summary.flagged > 0 ? 'var(--accent-rust)' : 'inherit',
-                }}
-              >
+          <div className="live-numbers">
+            <span>
+              <b>{feed.summary.writing}</b>mengerjakan
+            </span>
+            <span>
+              <b>{feed.summary.finished}</b>selesai
+            </span>
+            <span>
+              <b style={{ color: feed.summary.flagged > 0 ? 'var(--accent-rust-solid)' : 'inherit' }}>
                 {feed.summary.flagged}
-              </strong>
-              <span className="secondary">perlu perhatian</span>
-            </div>
-            <div>
-              <strong className="font-display" style={{ fontSize: '2.2rem', marginInlineEnd: '0.4rem' }}>
-                {feed.summary.not_started}
-              </strong>
-              <span className="secondary">belum mulai</span>
-            </div>
+              </b>
+              perlu perhatian
+            </span>
+            <span>
+              <b>{feed.summary.not_started}</b>belum mulai
+            </span>
           </div>
 
           <div className="grid-proctor">
             <div className="stack">
               <div className="grid-students">
                 {feed.participants.map((p) => {
-                  const statusTone =
-                    p.proctor_status === 'flagged'
-                      ? 'rust'
-                      : p.status === 'submitted' || p.status === 'graded'
-                      ? 'teal'
-                      : 'blue';
                   const statusText =
                     p.proctor_status === 'flagged'
-                      ? 'Perlu Perhatian'
+                      ? 'Perlu perhatian'
                       : p.proctor_status === 'dismissed'
-                      ? 'Aman (Ditinjau)'
+                      ? 'Aman'
                       : p.status === 'submitted' || p.status === 'graded'
                       ? 'Selesai'
-                      : 'Mengerjakan';
+                      : 'Sesuai jadwal';
+                  const safeTone = ['teal', 'amber', 'rust', 'blue'].includes(p.avatar_tone)
+                    ? p.avatar_tone
+                    : 'teal';
                   return (
                     <button
                       key={p.id}
@@ -312,36 +287,29 @@ export function LiveProctorClient() {
                       aria-pressed={p.id === selectedAttemptId}
                       onClick={() => setSelectedAttemptId(p.id)}
                     >
-                      <div className="between">
-                        <AvatarBadge name={p.student_name} tone={p.avatar_tone} size="lg" />
-                        <StatusPill label={statusText} tone={statusTone} />
-                      </div>
-                      <div>
-                        <div style={{ fontWeight: 700, fontSize: '1rem' }}>{p.student_name}</div>
-                        <div className="text-xs muted">
-                          {p.answered_count} dari {feed.exam.question_count} soal terjawab
-                        </div>
-                      </div>
-                      <div className="meter">
-                        <i
-                          style={{
-                            width: `${feed.exam.question_count ? (p.answered_count / feed.exam.question_count) * 100 : 0}%`,
-                          }}
-                        />
-                      </div>
+                      <span className={`student-photo-tile tone-${safeTone}`} aria-hidden="true">
+                        {getInitials(p.student_name)}
+                      </span>
+                      <span className="pill student-badge">{statusText}</span>
+                      <span className="between" style={{ fontSize: 16, marginBlockStart: 2, paddingInline: 4 }}>
+                        <span style={{ fontWeight: 500 }}>{p.student_name}</span>
+                        <span className="muted tabular" style={{ fontSize: 14 }}>
+                          {p.answered_count} dari {feed.exam.question_count}
+                        </span>
+                      </span>
                     </button>
                   );
                 })}
               </div>
 
               {feed.not_started.length > 0 ? (
-                <div className="card stack-xs">
-                  <h2 style={{ fontSize: '1rem' }}>Belum Memulai ({feed.not_started.length})</h2>
+                <div className="card stack-sm">
+                  <h2 style={{ fontSize: 16 }}>Belum Memulai ({feed.not_started.length})</h2>
                   <div className="row-wrap">
                     {feed.not_started.map((stu) => (
                       <span key={stu.id} className="pill pill-muted">
                         <AvatarBadge name={stu.name} tone={stu.avatar_tone} size="sm" />
-                        {stu.name}
+                        <span>{stu.name}</span>
                       </span>
                     ))}
                   </div>
@@ -349,96 +317,95 @@ export function LiveProctorClient() {
               ) : null}
             </div>
 
-            <aside className="card-dark stack" style={{ position: 'sticky', insetBlockStart: '88px' }}>
+            <aside className="card-dark proctor-detail">
               {activeParticipant ? (
                 <>
-                  <div className="between">
-                    <div className="row">
-                      <AvatarBadge
-                        name={activeParticipant.student_name}
-                        tone={activeParticipant.avatar_tone}
-                        size="md"
-                      />
-                      <div>
-                        <h2 style={{ fontSize: '1.15rem', color: 'var(--ink-on-dark)' }}>
-                          {activeParticipant.student_name}
-                        </h2>
-                        <span className="text-xs muted">{activeParticipant.student_email}</span>
-                      </div>
-                    </div>
+                  <div
+                    className={`student-photo-banner tone-${
+                      ['teal', 'amber', 'rust', 'blue'].includes(activeParticipant.avatar_tone)
+                        ? activeParticipant.avatar_tone
+                        : 'teal'
+                    }`}
+                    aria-hidden="true"
+                  >
+                    {getInitials(activeParticipant.student_name)}
+                  </div>
+                  <div>
+                    <h2 style={{ fontSize: 20, color: '#ffffff' }}>
+                      {activeParticipant.student_name}
+                    </h2>
+                    <span className="text-xs muted">{activeParticipant.student_email}</span>
                   </div>
 
-                  <div className="insight-item" style={{ gap: '0.6rem' }}>
-                    <div className="row text-sm" style={{ fontWeight: 600 }}>
-                      <AlertTriangle size={15} color="#FCA5A5" aria-hidden="true" />
-                      <span>Log Aktivitas Pengawasan</span>
-                    </div>
-                    {activeParticipant.events.length === 0 ? (
-                      <p className="text-xs muted">Tidak ada catatan aktivitas mencurigakan.</p>
-                    ) : (
-                      <ul className="stack-xs">
-                        {activeParticipant.events.map((ev) => (
+                  <div className="proctor-notes">
+                    <h3 style={{ fontSize: 15, fontWeight: 500, color: '#ffffff' }}>
+                      Catatan aktivitas sistem
+                    </h3>
+                    <ul>
+                      {activeParticipant.events.length === 0 ? (
+                        <li>
+                          <span>Tidak ada aktivitas mencurigakan</span>
+                        </li>
+                      ) : (
+                        activeParticipant.events.map((ev) => (
                           <li
                             key={ev.id}
-                            className="between text-xs"
-                            style={{ gap: '0.5rem', alignItems: 'flex-start' }}
+                            className={ev.event_type === 'teacher_warning' ? 'is-warning' : undefined}
                           >
-                            <span style={{ color: ev.event_type === 'teacher_warning' ? '#FCD34D' : 'var(--ink-on-dark)' }}>
-                              {ev.event_type === 'teacher_warning' ? '⚠ ' : '• '}
-                              {ev.message}
-                            </span>
-                            <time className="mono muted" style={{ flexShrink: 0 }}>
-                              {formatTimeOnly(ev.created_at)}
-                            </time>
+                            <span>{ev.message}</span>
+                            <time>{formatTimeOnly(ev.created_at)}</time>
                           </li>
-                        ))}
-                      </ul>
-                    )}
-                    <p className="text-xs muted">Sistem hanya mencatat kejadian. Keputusan akhir berada di tangan guru.</p>
+                        ))
+                      )}
+                    </ul>
+                    <p>Sistem hanya memberi catatan. Keputusan akhir berada di tangan guru.</p>
                   </div>
 
                   <div className="stack-xs">
                     <label htmlFor="warn-input" className="text-xs muted">
-                      Kirim peringatan langsung ke layar siswa
+                      Pesan peringatan ke layar siswa
                     </label>
                     <input
                       id="warn-input"
                       className="input"
                       style={{
-                        background: 'var(--surface-dark-elev)',
-                        color: 'var(--ink-on-dark)',
-                        borderColor: 'rgba(255,255,255,0.18)',
+                        background: '#262626',
+                        color: '#ffffff',
+                        borderColor: 'rgba(255,255,255,0.1)',
                       }}
                       value={warningMsg}
                       onChange={(e) => setWarningMsg(e.target.value)}
                       placeholder="Mohon tetap fokus pada ujian..."
                     />
-                    <div className="row-wrap" style={{ marginBlockStart: '0.35rem' }}>
-                      <button
-                        type="button"
-                        className="btn btn-amber btn-sm"
-                        style={{ flex: 1 }}
-                        onClick={() => sendWarning(activeParticipant.id)}
-                      >
-                        <Send size={14} aria-hidden="true" />
-                        <span>Kirim Peringatan</span>
-                      </button>
-                      {activeParticipant.proctor_status === 'flagged' ? (
-                        <button
-                          type="button"
-                          className="btn btn-primary btn-sm"
-                          style={{ flex: 1 }}
-                          onClick={() => dismissFlag(activeParticipant.id)}
-                        >
-                          <ShieldCheck size={14} aria-hidden="true" />
-                          <span>Tandai Aman</span>
-                        </button>
-                      ) : null}
-                    </div>
                   </div>
+
+                  <button
+                    type="button"
+                    className="btn btn-white"
+                    onClick={() => sendWarning(activeParticipant.id)}
+                  >
+                    <Send size={15} aria-hidden="true" />
+                    <span>Kirim peringatan</span>
+                  </button>
+
+                  {activeParticipant.proctor_status === 'flagged' ? (
+                    <button
+                      type="button"
+                      className="btn btn-good"
+                      onClick={() => dismissFlag(activeParticipant.id)}
+                    >
+                      <Check size={16} aria-hidden="true" />
+                      <span>Semua aman, tandai</span>
+                    </button>
+                  ) : activeParticipant.proctor_status === 'dismissed' ? (
+                    <span className="btn btn-good" style={{ cursor: 'default' }}>
+                      <Check size={16} aria-hidden="true" />
+                      <span>Ditandai aman</span>
+                    </span>
+                  ) : null}
                 </>
               ) : (
-                <p className="muted text-sm">Pilih salah satu peserta di samping untuk melihat rincian.</p>
+                <p className="muted text-sm">Pilih peserta di samping untuk melihat rincian.</p>
               )}
             </aside>
           </div>
@@ -451,7 +418,7 @@ export function LiveProctorClient() {
             Setelah diakhiri, status ujian berubah menjadi <strong>Selesai</strong> dan siswa tidak
             dapat memulai sesi baru. Anda tetap dapat mengoreksi esai dan melihat analitik nilai.
           </p>
-          <div className="dialog-foot" style={{ margin: '0 -1.4rem -1.35rem' }}>
+          <div className="dialog-foot" style={{ margin: '0 -24px -22px' }}>
             <button type="button" className="btn btn-soft" autoFocus onClick={() => setEndOpen(false)}>
               Batal
             </button>
@@ -464,7 +431,7 @@ export function LiveProctorClient() {
 
       {toast ? (
         <div className="toast" role="status">
-          <Check size={16} color="var(--accent-sky)" aria-hidden="true" />
+          <Check size={16} color="var(--blue-pop)" aria-hidden="true" />
           <span>{toast}</span>
         </div>
       ) : null}

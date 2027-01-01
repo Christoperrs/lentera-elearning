@@ -4,7 +4,7 @@ import {
   ArrowRight,
   BarChart3,
   BookOpen,
-  CheckCircle2,
+  Check,
   ClipboardCheck,
   Radio,
   ShieldCheck,
@@ -20,17 +20,17 @@ export default async function HomePage() {
 
   return (
     <div className="landing-wrap">
-      <header className="site-header is-wide">
+      <header className="site-header">
         <div className="header-inner">
           <Link href="/" className="brand-link">
             <span className="brand-badge">
-              <BrandMark size={19} />
+              <BrandMark size={22} />
             </span>
             <span>Lentera</span>
           </Link>
 
           <div className="header-actions">
-            <Link href="/login" className="btn btn-ghost">
+            <Link href="/login" className="btn btn-soft">
               Masuk
             </Link>
             <Link href="/register" className="btn btn-dark">
@@ -46,25 +46,29 @@ export default async function HomePage() {
             <div className="stack">
               <h1
                 style={{
-                  fontSize: 'clamp(2.35rem, 5vw, 3.8rem)',
-                  lineHeight: 1.06,
+                  fontSize: 'clamp(2.2rem, 4.6vw, 3.5rem)',
+                  lineHeight: 1.12,
+                  fontWeight: 500,
                   letterSpacing: '-0.03em',
                 }}
               >
-                Ruang belajar dan evaluasi kelas yang tenang, modular, dan siap pakai.
+                Ruang belajar dan evaluasi kelas yang{' '}
+                <span className="hero-pill" style={{ background: '#ffffff', paddingInline: '20px' }}>
+                  terpadu &amp; modular
+                </span>
               </h1>
               <p
-                className="secondary"
-                style={{ fontSize: '1.08rem', maxInlineSize: '54ch', lineHeight: 1.65 }}
+                className="muted"
+                style={{ fontSize: '16px', maxInlineSize: '52ch', lineHeight: 1.6 }}
               >
                 Kelola kelas dengan kode gabung unik, terbitkan materi bacaan terstruktur,
-                susun ujian pilihan ganda maupun esai, awasi ujian berlangsung secara langsung,
-                dan rekap nilai ke CSV dari satu platform mandiri.
+                presensi wajah &amp; GPS, susun ujian pilihan ganda maupun esai, awasi ujian live,
+                hingga rekap nilai dan rapor dari satu platform mandiri.
               </p>
             </div>
 
-            <div className="row-wrap">
-              <Link href="/login" className="btn btn-primary btn-lg">
+            <div className="row-wrap" style={{ gap: 10 }}>
+              <Link href="/login" className="btn btn-dark btn-lg">
                 <span>Masuk ke Lentera</span>
                 <ArrowRight size={18} aria-hidden="true" />
               </Link>
@@ -73,76 +77,65 @@ export default async function HomePage() {
               </Link>
             </div>
 
-            <div className="row-wrap text-sm muted" style={{ gap: '1.25rem' }}>
-              <span className="row" style={{ gap: '0.4rem' }}>
-                <CheckCircle2 size={16} color="var(--accent-teal)" aria-hidden="true" />
-                Multi-peran Guru &amp; Siswa
-              </span>
-              <span className="row" style={{ gap: '0.4rem' }}>
-                <CheckCircle2 size={16} color="var(--accent-teal)" aria-hidden="true" />
-                Dashboard widget bisa disusun
-              </span>
-              <span className="row" style={{ gap: '0.4rem' }}>
-                <CheckCircle2 size={16} color="var(--accent-teal)" aria-hidden="true" />
-                Siap deploy dengan Docker
-              </span>
+            <div className="row-wrap text-sm muted" style={{ gap: '12px 20px' }}>
+              {[
+                'Multi-peran Admin, Guru & Siswa',
+                'Presensi otomatis wajah & GPS',
+                'Dashboard widget bisa disusun',
+              ].map((item) => (
+                <span key={item} className="row" style={{ gap: 8 }}>
+                  <span className="dot dot-xs" style={{ background: 'var(--accent-teal-soft)', color: 'var(--accent-teal-ink)' }}>
+                    <Check size={15} strokeWidth={2.2} aria-hidden="true" />
+                  </span>
+                  <span>{item}</span>
+                </span>
+              ))}
             </div>
           </div>
 
-          <div className="card-dark stack-lg" style={{ padding: '1.75rem' }}>
+          <div className="card-dark stack" style={{ padding: 24 }}>
             <div className="between">
-              <span className="pill" style={{ background: 'rgba(125, 211, 252, 0.16)', color: 'var(--accent-sky)' }}>
+              <span className="pill" style={{ background: 'var(--blue-pop)', color: 'var(--ink)' }}>
                 Alur Lengkap E-Learning
               </span>
-              <span className="mono text-xs muted">SQLite · Next.js</span>
+              <span className="text-xs muted">Next.js · SQLite</span>
             </div>
 
             <div className="stack-sm">
               {[
                 {
                   icon: BookOpen,
-                  title: 'Kelas & Modul Materi',
-                  desc: 'Buat kelas dengan kode gabung unik, tulis modul terstruktur, dan pantau progres baca siswa.',
+                  title: 'Kelas, Modul & Tugas',
+                  desc: 'Buat kelas dengan kode gabung unik, tulis modul terstruktur, dan nilai tugas/PR.',
                 },
                 {
                   icon: ClipboardCheck,
                   title: 'Pembuat Ujian & Koreksi Esai',
-                  desc: 'Dukungan pilihan ganda (dinilai otomatis) serta esai dengan rubrik dan umpan balik guru.',
+                  desc: 'Pilihan ganda otomatis serta esai lengkap dengan rubrik dan umpan balik guru.',
                 },
                 {
                   icon: Radio,
                   title: 'Ujian & Pengawasan Live',
-                  desc: 'Timer tersinkron server, autosave jawaban, deteksi pindah tab, dan kirim peringatan langsung.',
+                  desc: 'Timer tersinkron server, autosave jawaban, deteksi pindah tab, dan peringatan langsung.',
                 },
                 {
                   icon: BarChart3,
-                  title: 'Analitik & Ekspor Nilai',
-                  desc: 'Distribusi skor kelas, analisis butir soal tersulit, serta unduhan rekap nilai format CSV.',
+                  title: 'Analitik, Rapor & Ekspor',
+                  desc: 'Distribusi skor kelas, presensi wajah & GPS, rapor cetak, dan unduhan CSV.',
                 },
               ].map((item) => {
                 const Icon = item.icon;
                 return (
-                  <div key={item.title} className="insight-item" style={{ padding: '0.95rem 1rem' }}>
-                    <div className="row" style={{ gap: '0.65rem' }}>
-                      <span
-                        style={{
-                          inlineSize: 34,
-                          blockSize: 34,
-                          borderRadius: 10,
-                          background: 'rgba(125, 211, 252, 0.14)',
-                          color: 'var(--accent-sky)',
-                          display: 'grid',
-                          placeItems: 'center',
-                          flexShrink: 0,
-                        }}
-                      >
-                        <Icon size={17} aria-hidden="true" />
+                  <div key={item.title} className="insight-item" style={{ padding: '14px 16px' }}>
+                    <div className="row" style={{ gap: 12 }}>
+                      <span className="dot dot-sm dot-accent">
+                        <Icon size={17} strokeWidth={1.7} aria-hidden="true" />
                       </span>
                       <div>
-                        <div className="font-sans-heading" style={{ fontSize: '0.95rem' }}>
+                        <div style={{ fontSize: 15, fontWeight: 500, color: '#ffffff' }}>
                           {item.title}
                         </div>
-                        <p className="text-xs muted" style={{ marginBlockStart: '0.15rem' }}>
+                        <p className="text-xs muted" style={{ marginBlockStart: 2 }}>
                           {item.desc}
                         </p>
                       </div>
@@ -152,17 +145,9 @@ export default async function HomePage() {
               })}
             </div>
 
-            <div
-              className="between"
-              style={{
-                paddingBlockStart: '0.85rem',
-                borderBlockStart: '1px solid rgba(255,255,255,0.1)',
-              }}
-            >
-              <span className="row text-xs muted" style={{ gap: '0.4rem' }}>
-                <ShieldCheck size={15} color="var(--accent-sky)" aria-hidden="true" />
-                Tersedia akun demo Guru &amp; Siswa di halaman masuk
-              </span>
+            <div className="row text-xs muted" style={{ gap: 8, paddingBlockStart: 8, borderBlockStart: '1px solid rgba(255,255,255,0.1)' }}>
+              <ShieldCheck size={15} color="var(--blue-pop)" aria-hidden="true" />
+              <span>Tersedia akun demo Admin, Guru &amp; Siswa di halaman masuk</span>
             </div>
           </div>
         </section>
@@ -170,15 +155,14 @@ export default async function HomePage() {
 
       <footer
         style={{
-          borderBlockStart: '1px solid var(--border-subtle)',
-          paddingBlock: '1.25rem',
-          color: 'var(--ink-muted)',
-          fontSize: '0.84rem',
+          paddingBlock: 20,
+          color: 'var(--muted)',
+          fontSize: 13.5,
         }}
       >
         <div className="container between" style={{ flexWrap: 'wrap' }}>
           <span>Lentera — Platform E-Learning &amp; Evaluasi Mandiri</span>
-          <span>100% portabel dengan Docker, VPS, Railway, atau Render.</span>
+          <span>Siap deploy dengan Docker, VPS, Railway, atau Render.</span>
         </div>
       </footer>
     </div>

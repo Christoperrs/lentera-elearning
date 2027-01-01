@@ -336,7 +336,7 @@ export function ClassesClient({ role }: { role: UserRole }) {
             />
           </div>
 
-          <div className="dialog-foot" style={{ margin: '0 -1.4rem -1.35rem' }}>
+          <div className="dialog-foot" style={{ margin: '0 -24px -22px' }}>
             <button type="button" className="btn btn-soft" onClick={() => setCreateOpen(false)}>
               Batal
             </button>
@@ -375,7 +375,7 @@ export function ClassesClient({ role }: { role: UserRole }) {
             )}
           </FormField>
 
-          <div className="dialog-foot" style={{ margin: '0 -1.4rem -1.35rem' }}>
+          <div className="dialog-foot" style={{ margin: '0 -24px -22px' }}>
             <button type="button" className="btn btn-soft" onClick={() => setJoinOpen(false)}>
               Batal
             </button>
