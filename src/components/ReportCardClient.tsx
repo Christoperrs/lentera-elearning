@@ -127,7 +127,7 @@ export function ReportCardClient() {
                     <td data-label="Materi" className="mono">{r.modulePct}% ({r.modulesCompleted}/{r.modulesTotal})</td>
                     <td data-label="Tugas" className="mono">{r.assignmentAvg !== null ? `${r.assignmentAvg}` : '0'}</td>
                     <td data-label="Ujian" className="mono">{r.examAvg !== null ? `${r.examAvg}` : '0'}</td>
-                    <td data-label="Nilai Akhir" className="mono" style={{ fontWeight: 700, fontSize: '1rem' }}>
+                    <td data-label="Nilai Akhir" className="mono" style={{ fontWeight: 600, fontSize: '1rem' }}>
                       {r.finalScore}
                     </td>
                     <td data-label="Predikat">

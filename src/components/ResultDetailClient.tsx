@@ -128,16 +128,16 @@ export function ResultDetailClient({ attemptId }: { attemptId: string }) {
               </div>
               {q.type === 'mcq' ? (
                 q.answer.is_correct ? (
-                  <span className="row text-sm" style={{ color: 'var(--accent-teal-ink)', fontWeight: 700, gap: '0.35rem' }}>
+                  <span className="row text-sm" style={{ color: 'var(--accent-teal-ink)', fontWeight: 600, gap: '0.35rem' }}>
                     <CheckCircle2 size={16} aria-hidden="true" />+{q.points} poin
                   </span>
                 ) : (
-                  <span className="row text-sm" style={{ color: 'var(--accent-rust-ink)', fontWeight: 700, gap: '0.35rem' }}>
+                  <span className="row text-sm" style={{ color: 'var(--accent-rust-ink)', fontWeight: 600, gap: '0.35rem' }}>
                     <XCircle size={16} aria-hidden="true" />0 / {q.points} poin
                   </span>
                 )
               ) : (
-                <span className="mono text-sm" style={{ fontWeight: 700 }}>
+                <span className="mono text-sm" style={{ fontWeight: 600 }}>
                   {q.answer.points_awarded !== null && q.answer.points_awarded !== undefined
                     ? `${q.answer.points_awarded} / ${q.points} poin`
                     : 'Menunggu koreksi'}
@@ -176,15 +176,15 @@ export function ResultDetailClient({ attemptId }: { attemptId: string }) {
                     >
                       <strong className="mono">{'ABCDEF'[optIdx]}.</strong>
                       <span>{opt}</span>
-                      {isKey ? <span className="push text-xs" style={{ fontWeight: 700 }}>Kunci Benar</span> : null}
-                      {isChosen && !isKey ? <span className="push text-xs" style={{ fontWeight: 700 }}>Jawaban Anda</span> : null}
+                      {isKey ? <span className="push text-xs" style={{ fontWeight: 600 }}>Kunci Benar</span> : null}
+                      {isChosen && !isKey ? <span className="push text-xs" style={{ fontWeight: 600 }}>Jawaban Anda</span> : null}
                     </div>
                   );
                 })}
               </div>
             ) : (
               <div className="card-subtle stack-xs">
-                <span className="text-xs muted" style={{ fontWeight: 700 }}>Jawaban Anda:</span>
+                <span className="text-xs muted" style={{ fontWeight: 600 }}>Jawaban Anda:</span>
                 <p className="text-sm">{q.answer.essay_text || '(Kosong)'}</p>
               </div>
             )}

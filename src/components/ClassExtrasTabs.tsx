@@ -218,7 +218,7 @@ export function AssignmentsTab({ classId, role }: { classId: string; role: UserR
                       <span className="mono text-xs muted">Tenggat: {formatDateTime(asg.due_at)}</span>
                     ) : null}
                   </div>
-                  <h3 className="font-sans-heading" style={{ fontSize: '1.08rem', fontWeight: 700 }}>{asg.title}</h3>
+                  <h3 className="font-sans-heading" style={{ fontSize: '1.08rem', fontWeight: 600 }}>{asg.title}</h3>
                   <p className="text-sm secondary">{asg.instructions}</p>
                 </div>
 
@@ -558,7 +558,7 @@ export function AttendanceTab({
                     </span>
                   ) : null}
                 </div>
-                <h3 className="font-sans-heading" style={{ fontSize: '1.05rem', fontWeight: 700 }}>{ses.title}</h3>
+                <h3 className="font-sans-heading" style={{ fontSize: '1.05rem', fontWeight: 600 }}>{ses.title}</h3>
               </div>
 
               {isManager ? (
@@ -938,7 +938,7 @@ export function ForumTab({ classId, role }: { classId: string; role: UserRole })
               </span>
               {t.is_pinned ? <StatusPill label="Disematkan" tone="amber" /> : null}
             </div>
-            <h3 className="font-sans-heading" style={{ fontSize: '1.03rem', fontWeight: 700 }}>{t.title}</h3>
+            <h3 className="font-sans-heading" style={{ fontSize: '1.03rem', fontWeight: 600 }}>{t.title}</h3>
             <p className="text-sm secondary">{t.body}</p>
             <div>
               <button type="button" className="btn btn-soft btn-sm" onClick={() => openTopic(t)}>
@@ -1103,7 +1103,7 @@ export function ClassReportTab({ classId }: { classId: string }) {
                 <td data-label="Materi" className="mono">{r.modulePct}%</td>
                 <td data-label="Tugas" className="mono">{r.assignmentAvg ?? '-'}</td>
                 <td data-label="Ujian" className="mono">{r.examAvg ?? '-'}</td>
-                <td data-label="Akhir" className="mono" style={{ fontWeight: 700 }}>{r.finalScore}</td>
+                <td data-label="Akhir" className="mono" style={{ fontWeight: 600 }}>{r.finalScore}</td>
                 <td data-label="Predikat">
                   <StatusPill label={r.predicate} tone={r.finalScore >= 80 ? 'teal' : r.finalScore >= 70 ? 'amber' : 'rust'} />
                 </td>

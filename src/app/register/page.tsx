@@ -173,7 +173,7 @@ export default function RegisterPage() {
 
           <p className="text-sm secondary" style={{ textAlign: 'center' }}>
             Sudah memiliki akun?{' '}
-            <Link href="/login" style={{ color: 'var(--accent-teal)', fontWeight: 700 }}>
+            <Link href="/login" style={{ color: 'var(--accent-teal)', fontWeight: 600 }}>
               Masuk di sini
             </Link>
           </p>

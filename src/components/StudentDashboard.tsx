@@ -220,7 +220,7 @@ export function StudentDashboard() {
                   <StatusPill label={cls.subject} tone={cls.accent_tone} />
                   <span className="mono text-xs muted">{cls.grade_level}</span>
                 </div>
-                <h3 className="font-sans-heading" style={{ fontSize: '1.05rem', fontWeight: 700 }}>
+                <h3 className="font-sans-heading" style={{ fontSize: '1.05rem', fontWeight: 600 }}>
                   {cls.name}
                 </h3>
                 <p className="text-xs muted">{cls.teacherName}</p>
@@ -281,7 +281,7 @@ export function StudentDashboard() {
                         <td data-label="Kelas" className="secondary">
                           {res.className}
                         </td>
-                        <td data-label="Skor" className="mono" style={{ fontWeight: 700 }}>
+                        <td data-label="Skor" className="mono" style={{ fontWeight: 600 }}>
                           {res.percent}%
                         </td>
                         <td data-label="Status">
@@ -307,7 +307,7 @@ export function StudentDashboard() {
             <div className="stack-sm">
               {data.upcomingExams.map((ex) => (
                 <div key={ex.id} className="card-subtle stack-xs">
-                  <div style={{ fontWeight: 700, fontSize: '0.92rem' }}>{ex.title}</div>
+                  <div style={{ fontWeight: 600, fontSize: '0.92rem' }}>{ex.title}</div>
                   <div className="text-xs muted">{ex.className}</div>
                   <div className="text-xs mono secondary">
                     {formatDateTime(ex.scheduledAt)} · {ex.durationMinutes} mnt

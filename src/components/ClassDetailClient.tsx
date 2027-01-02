@@ -353,7 +353,7 @@ export function ClassDetailClient({ classId, role }: { classId: string; role: Us
         ) : (
           <div className="grid-lesson">
             <aside className="card stack-xs" style={{ padding: '0.9rem' }}>
-              <div className="text-xs muted" style={{ padding: '0.3rem 0.5rem', fontWeight: 700, textTransform: 'uppercase' }}>
+              <div className="text-xs muted" style={{ padding: '0.3rem 0.5rem', fontWeight: 600, textTransform: 'uppercase' }}>
                 Daftar Modul
               </div>
               {data.modules.map((mod, idx) => {

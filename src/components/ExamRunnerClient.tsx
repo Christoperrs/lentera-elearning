@@ -486,7 +486,7 @@ export function ExamRunnerClient({ examId }: { examId: string }) {
       <header className="site-header is-wide">
         <div className="header-inner">
           <div style={{ minInlineSize: 0 }}>
-            <div className="font-sans-heading truncate" style={{ fontWeight: 700 }}>
+            <div className="font-sans-heading truncate" style={{ fontWeight: 600 }}>
               {exam?.title || 'Ruang Ujian'}
             </div>
             <div className="text-xs muted">

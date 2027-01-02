@@ -205,7 +205,7 @@ export function GradingClient() {
                     <div className="row">
                       <AvatarBadge name={item.student_name} tone={item.avatar_tone} size="md" />
                       <div>
-                        <div style={{ fontWeight: 700 }}>{item.student_name}</div>
+                        <div style={{ fontWeight: 600 }}>{item.student_name}</div>
                         <div className="text-xs muted">
                           {item.exam_title} · {item.class_name} · {formatDateTime(item.submitted_at)}
                         </div>
@@ -220,7 +220,7 @@ export function GradingClient() {
                   <div className="grid-two-aside">
                     <div className="stack-sm">
                       <div className="card-subtle stack-xs">
-                        <span className="text-xs muted" style={{ fontWeight: 700, textTransform: 'uppercase' }}>
+                        <span className="text-xs muted" style={{ fontWeight: 600, textTransform: 'uppercase' }}>
                           Soal Esai (Maks {item.max_points} poin)
                         </span>
                         <p style={{ fontWeight: 600 }}>{item.prompt}</p>
@@ -232,7 +232,7 @@ export function GradingClient() {
                       </div>
 
                       <div className="stack-xs">
-                        <span className="text-xs muted" style={{ fontWeight: 700, textTransform: 'uppercase' }}>
+                        <span className="text-xs muted" style={{ fontWeight: 600, textTransform: 'uppercase' }}>
                           Jawaban Siswa
                         </span>
                         <p className="lesson-prose" style={{ fontSize: '0.94rem' }}>
@@ -375,7 +375,7 @@ export function GradingClient() {
                             <td data-label="Jenis">
                               <StatusPill label={q.type === 'mcq' ? 'PG' : 'Esai'} tone={q.type === 'mcq' ? 'blue' : 'amber'} />
                             </td>
-                            <td data-label="Ketepatan" className="mono" style={{ fontWeight: 700 }}>
+                            <td data-label="Ketepatan" className="mono" style={{ fontWeight: 600 }}>
                               {q.accuracy !== null ? (
                                 <span style={{ color: q.accuracy < 60 ? 'var(--accent-rust-ink)' : 'var(--accent-teal-ink)' }}>
                                   {q.accuracy}%
@@ -450,7 +450,7 @@ export function GradingClient() {
                               <td data-label="Skor Esai" className="mono">
                                 {row.manual_score}
                               </td>
-                              <td data-label="Total" className="mono" style={{ fontWeight: 700 }}>
+                              <td data-label="Total" className="mono" style={{ fontWeight: 600 }}>
                                 {row.percent}%
                               </td>
                               <td data-label="Status">

@@ -5,7 +5,8 @@ import { ClientPolyfills } from '@/components/ClientPolyfills';
 
 const urbanist = Urbanist({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+  weight: ['400', '500', '600'],
+  display: 'swap',
   variable: '--font-sans',
 });
 

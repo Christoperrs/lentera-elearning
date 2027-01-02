@@ -62,7 +62,7 @@ export function ProfileClient({ initialUser }: { initialUser: SessionUser }) {
         <div className="row" style={{ gap: '1rem' }}>
           <AvatarBadge name={name} tone={tone} size="lg" />
           <div>
-            <div style={{ fontWeight: 700, fontSize: '1.1rem' }}>{name}</div>
+            <div style={{ fontWeight: 600, fontSize: '1.1rem' }}>{name}</div>
             <div className="text-sm muted">
               {initialUser.email} · {initialUser.role === 'teacher' ? 'Akun Guru' : 'Akun Siswa'}
             </div>

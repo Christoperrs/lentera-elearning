@@ -205,7 +205,7 @@ export function ClassesClient({ role }: { role: UserRole }) {
                         <span className="secondary">
                           Progres materi: {cls.completed_modules || 0}/{cls.module_count}
                         </span>
-                        <span className="mono" style={{ fontWeight: 700 }}>
+                        <span className="mono" style={{ fontWeight: 600 }}>
                           {pct}%
                         </span>
                       </div>

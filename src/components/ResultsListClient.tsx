@@ -77,7 +77,7 @@ export function ResultsListClient() {
                         <td data-label="Dikumpulkan" className="text-xs muted">
                           {formatDateTime(att.submitted_at)}
                         </td>
-                        <td data-label="Skor" className="mono" style={{ fontWeight: 700 }}>
+                        <td data-label="Skor" className="mono" style={{ fontWeight: 600 }}>
                           {att.status === 'in_progress' ? '-' : `${pct}% (${att.total_score}/${att.max_score})`}
                         </td>
                         <td data-label="Status">

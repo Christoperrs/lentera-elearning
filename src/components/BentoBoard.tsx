@@ -448,7 +448,7 @@ export function BentoBoard() {
         </span>
       </div>
       <strong className="bento-stat-val">{value}</strong>
-      <p className="muted truncate" style={{ fontSize: 13 }}>{note}</p>
+      <p className="muted truncate">{note}</p>
     </>
   );
 
@@ -558,7 +558,7 @@ export function BentoBoard() {
               {prefix} {pillText ? <span className="hero-pill">{pillText}</span> : null}
             </h2>
 
-            <div className="row" style={{ fontSize: 15, marginBlockStart: 'auto' }}>
+            <div className="row" style={{ fontSize: 16, marginBlockStart: 'auto' }}>
               <span>
                 {data.liveExam.writingCount} mengerjakan · {data.liveExam.finishedCount} selesai
                 {data.liveExam.flaggedCount > 0 ? (
@@ -605,16 +605,16 @@ export function BentoBoard() {
             <div className="bento-fit">
               {data.insights.length === 0 ? (
                 <div className="insight-item">
-                  <h3 style={{ fontSize: 15, color: '#fff' }}>Semua terkendali</h3>
-                  <p className="muted" style={{ fontSize: 13 }}>Tidak ada tugas mendesak saat ini.</p>
+                  <h3 style={{ fontSize: 16, lineHeight: '24px', fontWeight: 500, color: '#fff' }}>Semua terkendali</h3>
+                  <p className="muted" style={{ fontSize: 14, lineHeight: '20px' }}>Tidak ada tugas mendesak saat ini.</p>
                 </div>
               ) : (
                 data.insights.map((ins) => (
                   <Link key={ins.id} href={ins.href} className="insight-item">
-                    <h3 style={{ fontSize: 15, lineHeight: '21px', fontWeight: 500, color: '#fff' }}>
+                    <h3 style={{ fontSize: 16, lineHeight: '24px', fontWeight: 500, color: '#fff' }}>
                       {ins.title}
                     </h3>
-                    <p className="muted" style={{ fontSize: 13, lineHeight: '18px' }}>
+                    <p className="muted" style={{ fontSize: 14, lineHeight: '20px', fontWeight: 400 }}>
                       {ins.description}
                     </p>
                   </Link>
@@ -687,17 +687,17 @@ export function BentoBoard() {
                           <Icon size={17} strokeWidth={1.7} aria-hidden="true" />
                         </span>
                         <span style={{ minInlineSize: 0 }}>
-                          <span style={{ display: 'block', fontSize: 15, fontWeight: 500 }} className="truncate">
+                          <span style={{ display: 'block', fontSize: 16, lineHeight: '24px', fontWeight: 500 }} className="truncate">
                             {ex.title}
                           </span>
-                          <span className="muted text-xs truncate" style={{ display: 'block' }}>
+                          <span className="muted truncate" style={{ display: 'block', fontSize: 14, lineHeight: '20px' }}>
                             {st.label}
                           </span>
                         </span>
                       </span>
-                      <span className="truncate" style={{ fontSize: 13.5 }}>{ex.className}</span>
+                      <span className="truncate" style={{ fontSize: 14 }}>{ex.className}</span>
                       <span className="tabular" style={{ fontSize: 14 }}>{ex.studentCount}</span>
-                      <span className="tabular muted" style={{ fontSize: 13.5 }}>{ex.averageLabel}</span>
+                      <span className="tabular muted" style={{ fontSize: 14 }}>{ex.averageLabel}</span>
                       <span>
                         <StatusPill label={st.label} tone={st.tone} />
                       </span>
@@ -833,7 +833,7 @@ export function BentoBoard() {
 
   const sidebarPalette = (
     <div className="side-palette">
-      <p className="muted" style={{ paddingInline: 8, fontSize: 13 }}>Widget</p>
+      <p className="muted" style={{ paddingInline: 8, fontSize: 14 }}>Widget</p>
       {PALETTE_IDS.map((id) => {
         const meta = WIDGET_META[id];
         const Icon = meta.paletteIcon || BarChart3;
@@ -851,7 +851,7 @@ export function BentoBoard() {
             </span>
             <span style={{ minInlineSize: 0 }}>
               <b>{meta.title}</b>
-              <span className="muted text-xs">{meta.defaultSize.join(' × ')} sel</span>
+              <span className="muted" style={{ fontSize: 14 }}>{meta.defaultSize.join(' × ')} sel</span>
             </span>
           </button>
         );

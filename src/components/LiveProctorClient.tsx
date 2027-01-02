@@ -292,7 +292,7 @@ export function LiveProctorClient() {
                       </span>
                       <span className="pill student-badge">{statusText}</span>
                       <span className="between" style={{ fontSize: 16, marginBlockStart: 2, paddingInline: 4 }}>
-                        <span style={{ fontWeight: 500 }}>{p.student_name}</span>
+                        <span style={{ fontWeight: 400 }}>{p.student_name}</span>
                         <span className="muted tabular" style={{ fontSize: 14 }}>
                           {p.answered_count} dari {feed.exam.question_count}
                         </span>
@@ -338,7 +338,7 @@ export function LiveProctorClient() {
                   </div>
 
                   <div className="proctor-notes">
-                    <h3 style={{ fontSize: 15, fontWeight: 500, color: '#ffffff' }}>
+                    <h3 style={{ fontSize: 16, fontWeight: 500, color: '#ffffff' }}>
                       Catatan aktivitas sistem
                     </h3>
                     <ul>
